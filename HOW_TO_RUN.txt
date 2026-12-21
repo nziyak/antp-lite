@@ -1,0 +1,75 @@
+ANTP-Lite: Predictive Meaning-Aware Transport & Semantic Delta Sync for AI Agent Traffic
+CSE 476/575 — AI for Mobile Communications Networks (Fall 2026)
+Gebze Technical University
+
+Authors:
+  - Edip Zahit Güney (220104004042)
+  - Nuri Ziya Kırtepe (210104004027)
+Instructor: Prof. Dr. Hasari Çelebi
+
+GitHub Repository:
+  https://github.com/nziyak/antp-lite
+
+================================================================================
+CONTENTS OF THIS SUBMISSION
+================================================================================
+  - ANTP-Lite_Final_Report.pdf   : Complete term project report
+  - antp_lite/                   : Working Python 3 ANTP-Lite prototype, live
+                                   interactive web demo app, CLI benchmark
+                                   runner, and unit/integration test suite
+  - antp-lite-explainer.html     : Standalone browser explainer (Appendix A)
+  - HOW_TO_RUN.txt               : This guide
+
+================================================================================
+REQUIREMENTS
+================================================================================
+  - Python 3.10+ (standard library only — NO pip install or sudo required!)
+  - If numpy / scikit-learn / sentence-transformers are installed, they are
+    automatically detected and used; otherwise built-in pure-Python
+    implementations run with the exact same wire format and behavior.
+
+================================================================================
+1. LAUNCH THE LIVE INTERACTIVE DEMO APP (RECOMMENDED)
+================================================================================
+Open a terminal in this folder and run:
+
+    cd antp_lite
+    python3 app.py
+
+Then open in your browser:
+
+    http://127.0.0.1:8765
+
+What you can try in the live app:
+  - Tab 1 (Live Mobile Agent): Run the Gebze -> Ankara train-booking agent over
+    REAL localhost UDP (ANTP-Lite) side-by-side with REAL TCP (HTTP/1.1 + JSON),
+    switch link profiles (Good 4G / Degraded / Cell Edge / 3s Outage), compress
+    long context edits to fixed 418 B INTENT frames, inject 24 KB BULK traffic,
+    or drop a DELTA frame to watch CONTROL RESYNC + SNAPSHOT recovery live.
+  - Tab 2 (Benchmark Lab): Run the evaluation matrix comparing HTTP/1.1, gRPC,
+    and ANTP-Lite ablations (A0–A3) across all four link profiles and export
+    JSON results.
+  - Tab 3 (Wire Frame & Security): Inspect real 18 B headers + 16 B HMAC-SHA256
+    tags (Table IX worked example pre-loaded) and launch live Priority Spoofing,
+    Payload Tampering, Forged Key, Replay, and Old Replay (>64) attacks against
+    the server's SecurityGuard and 64-bit sliding replay window.
+
+================================================================================
+2. RUN THE CLI BENCHMARK SUITE
+================================================================================
+    cd antp_lite
+    python3 benchmark.py
+
+Optional flags:
+    python3 benchmark.py --profiles good4g degraded celledge outage --steps 60 --out results.json
+
+================================================================================
+3. RUN ALL UNIT & INTEGRATION TESTS (TABLE XVI)
+================================================================================
+    cd antp_lite
+    python3 -m unittest discover -s tests -v
+
+================================================================================
+4. OPEN THE STANDALONE PRESENTATION EXPLAINER (APPENDIX A)
+================================================================================
+Double-click `antp-lite-explainer.html` to open it directly in any browser.
