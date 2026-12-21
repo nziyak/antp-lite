@@ -1,0 +1,1666 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANTP-Lite Explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#0B1220; --bg2:#0F192B; --panel:#142036; --panel2:#1A2942; --line:#2A3B58; --text:#E8EEF7; --mute:#A3B1C6; --faint:#6F7F99;
+  --amber:#F2A93B; --teal:#2FB39A; --coral:#F0653F; --slate:#8C9AB3; --violet:#9D8CF0;
+  --amber-t:#F6BE63; --teal-t:#45C9AE; --coral-t:#FF8A66; --slate-t:#B3C0D4; --violet-t:#B9ADF7;
+  --t-amber:rgba(242,169,59,.15); --t-teal:rgba(47,179,154,.15); --t-coral:rgba(240,101,63,.15); --t-slate:rgba(140,154,179,.15); --t-violet:rgba(157,140,240,.17);
+  --shadow:0 12px 32px rgba(0,0,0,.35); --r:16px;
+  --head:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+:root[data-theme="light"]{
+  --bg:#F4F2EC; --bg2:#ECE8DE; --panel:#FBFAF6; --panel2:#F1EEE6; --line:#D6CFC0; --text:#121C2B; --mute:#4A5568; --faint:#7A8496;
+  --amber-t:#8A5000; --teal-t:#0B6B59; --coral-t:#AE3414; --slate-t:#46546E; --violet-t:#4F3FB0;
+  --shadow:0 8px 24px rgba(18,28,43,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.55;
+  background-image:radial-gradient(circle at 15% -10%, rgba(242,169,59,.08), transparent 40%),radial-gradient(circle at 100% 0%, rgba(47,179,154,.07), transparent 35%);
+  background-attachment:fixed;min-height:100vh}
+h1,h2,h3,h4{font-family:var(--head);line-height:1.15;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit}
+a{color:var(--amber-t)}
+.mono{font-family:var(--mono)}
+.mute{color:var(--mute)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:20px;padding:12px 28px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{font-family:var(--head);font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--coral),var(--amber));display:inline-block}
+.brand-sub{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--mute);letter-spacing:1px;text-transform:uppercase}
+.tabs{display:flex;gap:4px;overflow-x:auto;flex:1;justify-content:center;scrollbar-width:none}
+.tab{background:none;border:1px solid transparent;border-radius:10px;padding:8px 14px;cursor:pointer;color:var(--mute);font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:8px;transition:.2s}
+.tab .k{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--faint)}
+.tab:hover{color:var(--text);background:var(--panel)}
+.tab.active{color:var(--text);background:var(--panel2);border-color:var(--line)}
+.tab.active .k{color:var(--amber-t);border-color:var(--amber)}
+.icon-btn{background:var(--panel);border:1px solid var(--line);border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:18px}
+
+main{max-width:1320px;margin:0 auto;padding:36px 28px 80px}
+.view{display:none;animation:viewin .45s ease}
+.view.active{display:block}
+@keyframes viewin{from{opacity:0;transform:translateY(10px)}}
+.eyebrow{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--coral-t);margin-bottom:10px}
+.h-view{font-size:44px;font-weight:700;letter-spacing:-1px}
+.lede{font-size:19px;color:var(--mute);max-width:860px;margin-top:12px}
+.section-head{margin-bottom:28px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.card h3{font-size:22px;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:500;transition:.15s}
+.btn:hover{border-color:var(--faint)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--amber);color:#1B1300;border-color:var(--amber);font-weight:600}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{border-color:var(--coral);color:var(--coral-t)}
+.btn.small{padding:6px 12px;font-size:14px}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{background:none;border:0;border-radius:9px;padding:7px 14px;cursor:pointer;color:var(--mute);font-weight:500}
+.seg button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
+.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-weight:500}
+.toggle input{appearance:none;width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;transition:.2s;margin:0}
+.toggle input::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:var(--text);top:3px;left:3px;transition:.2s}
+.toggle input:checked{background:var(--teal)}
+.toggle input:checked::after{left:21px;background:#fff}
+.toggle input:disabled{opacity:.4}
+label.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute);font-family:var(--mono);letter-spacing:.5px}
+input[type=text],input[type=number],select,textarea{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);font:inherit;font-size:15px}
+textarea{resize:vertical;font-family:var(--mono);font-size:14px;width:100%}
+.sem-grid{min-width:0} .sem-grid > *{min-width:0}
+input[type=range]{accent-color:var(--amber);width:100%}
+.subnav{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.subnav button{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 18px;cursor:pointer;color:var(--mute);font-weight:500}
+.subnav button.on{color:var(--text);border-color:var(--amber);background:var(--t-amber)}
+.subview{display:none;animation:viewin .35s ease}
+.subview.on{display:block}
+
+.cls-pill{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:1px;padding:2px 9px;border-radius:999px}
+.c-C{background:var(--t-coral);color:var(--coral-t);border:1px solid var(--coral)}
+.c-D{background:var(--t-teal);color:var(--teal-t);border:1px solid var(--teal)}
+.c-B{background:var(--t-slate);color:var(--slate-t);border:1px solid var(--slate)}
+.c-S{background:var(--t-violet);color:var(--violet-t);border:1px solid var(--violet)}
+.c-M{background:var(--t-amber);color:var(--amber-t);border:1px solid var(--amber)}
+.ok{color:var(--teal-t);font-weight:600}
+.bad{color:var(--coral-t);font-weight:600}
+.note{font-size:13px;color:var(--faint);font-style:italic}
+
+/* overview */
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;margin-bottom:44px}
+.hero h1{font-size:96px;letter-spacing:-3px;font-weight:700;background:linear-gradient(120deg,var(--text) 55%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-family:var(--head);font-size:26px;color:var(--mute);margin-top:12px;max-width:620px;line-height:1.25}
+.authors{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap}
+.author{border-left:3px solid var(--amber);padding-left:14px}
+.author b{display:block;font-size:18px}
+.author span{font-family:var(--mono);color:var(--amber-t);font-size:14px}
+.inst{margin-top:16px;color:var(--mute);font-size:14px}
+.traffic-card{display:flex;flex-direction:column;gap:14px}
+.traffic-row{display:flex;flex-direction:column;gap:6px}
+.traffic-row canvas{width:100%;height:auto;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.traffic-row .lbl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.pillar{cursor:pointer;transition:.2s;border-top:4px solid var(--amber)}
+.pillar:hover{transform:translateY(-3px)}
+.pillar .k{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;color:var(--mute);text-transform:uppercase}
+.pillar h3{margin:8px 0 6px}
+.pillar p{color:var(--mute);font-size:15px}
+.layers{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.layer{display:grid;grid-template-columns:200px 1fr auto;gap:18px;align-items:center;padding:16px 20px;border-radius:14px;border:1px solid var(--line);background:var(--panel);cursor:pointer;transition:.2s}
+.layer:hover{transform:translateX(4px)}
+.layer .ln{font-family:var(--head);font-weight:700;font-size:18px}
+.layer .ld{color:var(--mute);font-size:15px}
+.layer .go{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.layer.l-ml{border-left:6px solid var(--amber)} .layer.l-app{border-left:6px solid var(--teal)} .layer.l-trn{border-left:6px solid var(--slate)}
+.layer.l-sec{border-left:6px solid var(--violet)} .layer.l-low{border-left:6px solid var(--coral);opacity:.75}
+.problem .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--t-coral);margin-bottom:12px}
+.keyhint{margin-top:30px;color:var(--faint);font-size:14px}
+.keyhint kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px}
+
+/* architecture */
+.arch-layout{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(300px,1fr);gap:24px;align-items:start}
+.arch-wrap{position:relative;display:grid;grid-template-columns:1fr .9fr 1fr;gap:56px;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.arch-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.arch-col{display:flex;flex-direction:column;gap:14px;position:relative;z-index:1}
+.col-title{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);margin-bottom:2px;min-height:17px}
+.comp{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-radius:12px;padding:10px 14px;cursor:pointer;border:1.5px solid var(--slate);background:var(--t-slate);transition:transform .2s, box-shadow .2s, background .2s;min-height:62px;justify-content:center}
+.comp b{font-family:var(--head);font-size:15.5px}
+.comp span{font-size:12.5px;color:var(--mute)}
+.comp:hover{transform:translateY(-2px)}
+.comp.app{border-color:var(--teal);background:var(--t-teal)}
+.comp.trn{border-color:var(--slate);background:var(--t-slate)}
+.comp.sec{border-color:var(--violet);background:var(--t-violet)}
+.comp.ml{border-color:var(--amber);background:var(--t-amber)}
+.comp.lnk{border-color:var(--coral);background:var(--t-coral)}
+.comp.sel{box-shadow:0 0 0 3px var(--amber)}
+.comp.lit{box-shadow:0 0 0 3px var(--text),0 0 26px rgba(242,169,59,.55);transform:scale(1.03)}
+.comp.dim{opacity:.38}
+.comp.big{min-height:230px;justify-content:flex-start;gap:6px}
+.comp.big ul{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:var(--mute)}
+.comp .io{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;color:var(--amber-t);margin-top:6px}
+.mid .comp.lnk{margin-top:auto}
+.trace-dot{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 6px rgba(242,169,59,.25),0 0 24px var(--amber);z-index:5;opacity:0;transition:transform .7s cubic-bezier(.6,.05,.3,1),opacity .3s;pointer-events:none}
+.detail{position:sticky;top:90px}
+.detail .layer-tag{margin-bottom:10px}
+.detail h3{font-size:26px;margin-bottom:10px}
+.detail .sum{font-size:16px;margin-bottom:14px}
+.detail h4{font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);margin:14px 0 6px}
+.detail ul{margin:0;padding-left:18px;color:var(--mute);font-size:14.5px}
+.detail li{margin-bottom:4px}
+.trace-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.trace-cap{font-size:15px;min-height:48px;padding:12px 16px;border-radius:12px;background:var(--t-amber);border:1px solid var(--amber);margin-bottom:16px;display:none}
+.trace-cap.on{display:block}
+.trace-cap .n{font-family:var(--mono);font-size:12px;color:var(--amber-t);margin-right:8px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* classifier */
+.buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+.bucket{border-radius:14px;padding:16px;min-height:220px;border:1.5px dashed var(--line);background:var(--bg2)}
+.bucket h4{font-family:var(--mono);font-size:13px;letter-spacing:1.5px;margin-bottom:4px}
+.bucket .bd{font-size:13px;color:var(--mute);margin-bottom:10px}
+.bucket.C{border-color:var(--coral)} .bucket.C h4{color:var(--coral-t)}
+.bucket.D{border-color:var(--teal)} .bucket.D h4{color:var(--teal-t)}
+.bucket.B{border-color:var(--slate)} .bucket.B h4{color:var(--slate-t)}
+.ev{font-family:var(--mono);font-size:13px;padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);margin-bottom:8px;animation:pop .45s cubic-bezier(.3,1.4,.6,1)}
+.ev .why{display:block;font-family:var(--body);font-size:12px;color:var(--faint);margin-top:3px}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(-14px)}}
+.incoming{font-family:var(--mono);font-size:14px;padding:14px 16px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);min-height:50px}
+
+/* delta */
+.delta-grid{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:18px;align-items:start}
+.ctx h4{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:12px}
+.ver{font-family:var(--mono);font-size:14px;padding:3px 10px;border-radius:8px;background:var(--t-slate);border:1px solid var(--slate);transition:.3s}
+.ver.flash{background:var(--t-teal);border-color:var(--teal)}
+.ver.err{background:var(--t-coral);border-color:var(--coral)}
+.turn{font-size:14px;padding:8px 11px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);margin-bottom:6px}
+.turn .who{font-family:var(--mono);font-size:11px;color:var(--faint);margin-right:6px;text-transform:uppercase}
+.turn.new{border-color:var(--teal);animation:pop .4s}
+.track{position:relative;height:46px;border-radius:23px;background:var(--bg2);border:1px solid var(--line);margin:10px 0 16px}
+.track .pkt{position:absolute;top:7px;left:8px;padding:5px 10px;border-radius:14px;font-family:var(--mono);font-size:12px;white-space:nowrap;transition:left .9s ease,opacity .4s}
+.wirelog{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;font-family:var(--mono);font-size:12.5px}
+.wirelog div{padding:6px 10px;border-radius:8px;background:var(--bg2);border-left:3px solid var(--line)}
+.wirelog .lC{border-left-color:var(--coral)} .wirelog .lD{border-left-color:var(--teal)} .wirelog .lX{border-left-color:var(--coral);opacity:.8;text-decoration:line-through}
+.wirelog .lS{border-left-color:var(--violet)}
+
+/* semantic */
+.sem-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}
+.bars{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.bar{display:grid;grid-template-columns:150px 1fr 90px;gap:12px;align-items:center;font-size:14px}
+.bar .tr{height:22px;border-radius:6px;background:var(--bg2);overflow:hidden;border:1px solid var(--line)}
+.bar .fl{height:100%;border-radius:6px;transition:width .5s}
+.bar .v{font-family:var(--mono);text-align:right}
+.heat{display:grid;grid-template-columns:repeat(32,1fr);gap:2px;margin-top:10px}
+.heat i{aspect-ratio:1;border-radius:2px;display:block}
+.nn{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.nn div{display:grid;grid-template-columns:1fr 60px;gap:10px;font-size:14px;align-items:center;padding:7px 10px;border-radius:9px;background:var(--bg2);position:relative;overflow:hidden}
+.nn div .sb{position:absolute;left:0;top:0;bottom:0;background:var(--t-teal);z-index:0;transition:width .5s}
+.nn div span{position:relative;z-index:1}
+.sendbox{margin-top:16px;padding:14px 16px;border-radius:12px;font-size:15px}
+
+/* frame builder */
+.fb-grid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px}
+.fb-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.fb-form label.fld{min-width:0}
+.fb-form input[type=text],.fb-form input[type=number],.fb-form select,.fb-form textarea{width:100%;min-width:0}
+.fb-form .flags{display:flex;flex-direction:column;gap:4px;font-family:var(--body);font-size:14px;color:var(--text);letter-spacing:0}
+.fb-form .full{grid-column:1/-1}
+.hex{font-family:var(--mono);font-size:15px;line-height:2;word-break:break-all;background:var(--bg2);border-radius:12px;padding:16px;border:1px solid var(--line)}
+.hex span{padding:2px 3px;border-radius:4px;margin-right:2px;transition:.15s;display:inline-block;line-height:1.4}
+.hx-0{background:var(--t-coral);color:var(--coral-t)}
+.hx-1,.hx-2,.hx-3,.hx-4,.hx-5,.hx-6{background:var(--t-slate);color:var(--slate-t)}
+.hx-3{background:rgba(140,154,179,.26)} .hx-5{background:rgba(140,154,179,.26)}
+.hx-7{background:var(--t-teal);color:var(--teal-t)}
+.hx-8{background:var(--t-violet);color:var(--violet-t)}
+.hex span.hot{outline:2px solid var(--amber);background:var(--amber);color:#1B1300}
+.ftable{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+.ftable td,.ftable th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ftable th{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint);font-weight:600}
+.ftable tr{cursor:default;transition:.15s}
+.ftable tr.hot td{background:var(--t-amber)}
+.ftable td.m{font-family:var(--mono);white-space:nowrap}
+.bitbox{display:flex;gap:4px;margin-top:6px}
+.bitbox i{font-style:normal;font-family:var(--mono);width:26px;text-align:center;padding:4px 0;border-radius:5px;font-size:13px}
+
+/* scheduler mini */
+.lanes{display:flex;flex-direction:column;gap:12px}
+.lane{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center}
+.lane .lk{font-family:var(--mono);font-size:13px;font-weight:600}
+.slots{display:flex;gap:6px;min-height:40px;padding:6px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);flex-wrap:wrap}
+.slot{width:34px;height:28px;border-radius:6px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:#0B1220;font-weight:600;animation:pop .35s}
+.s-C{background:var(--coral)} .s-D{background:var(--teal)} .s-B{background:var(--slate)}
+.wireout{display:flex;gap:6px;flex-wrap:wrap;min-height:44px;padding:8px;border-radius:10px;background:var(--bg2);border:1px dashed var(--line)}
+
+/* predictor + sim canvases */
+canvas.fluid{width:100%;height:auto;display:block;border-radius:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .k{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint)}
+.stat .v{font-family:var(--head);font-size:26px;font-weight:700;margin-top:2px}
+.stat .v small{font-size:14px;color:var(--mute);font-weight:500}
+.sim-controls{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end}
+.sim-controls > .row{margin-left:auto;gap:18px;align-items:flex-end}
+.ctl-group{display:flex;flex-direction:column;gap:8px}
+.ctl-group > span{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint)}
+.cmp-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+.cmp-table th,.cmp-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+.cmp-table th{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint)}
+.cmp-table td.n{font-family:var(--mono);text-align:right}
+.cmp-table th.n{text-align:right}
+.hbar{height:10px;border-radius:5px;background:var(--amber);margin-top:5px;transition:width .6s}
+.warnbox{padding:12px 16px;border-radius:12px;background:var(--t-amber);border:1px solid var(--amber);font-size:14px}
+
+/* security */
+.sec-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px}
+.sec-grid select,.sec-grid input[type=text]{width:100%;min-width:0}
+.sec-grid label.fld{min-width:0}
+.window{display:grid;grid-template-columns:repeat(64,1fr);gap:2px;margin:10px 0 6px}
+.window i{height:34px;border-radius:2px;background:var(--bg2);border:1px solid var(--line);display:block;transition:.25s}
+.window i.on{background:var(--violet);border-color:var(--violet)}
+.window i.flash{background:var(--teal);border-color:var(--teal)}
+.window i.rej{background:var(--coral);border-color:var(--coral)}
+.wlabels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.log{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;font-family:var(--mono);font-size:13px}
+.log div{padding:8px 12px;border-radius:9px;background:var(--bg2);border-left:3px solid var(--line);animation:pop .3s}
+.log .a{border-left-color:var(--teal)} .log .r{border-left-color:var(--coral)}
+.threat{padding:12px 0 12px 16px;border-left:3px solid var(--violet);margin-bottom:10px}
+.threat b{font-family:var(--head);font-size:17px}
+.threat p{color:var(--mute);font-size:14.5px}
+
+/* server pipeline */
+.pipe5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.pstep{border-radius:14px;padding:18px;background:var(--panel);border:1.5px solid var(--line);cursor:pointer;transition:.2s;position:relative}
+.pstep:hover{transform:translateY(-3px)}
+.pstep .n{font-family:var(--mono);font-size:28px;font-weight:600}
+.pstep h4{font-size:17px;margin:6px 0}
+.pstep p{font-size:13.5px;color:var(--mute)}
+.pstep.app{border-color:var(--teal)} .pstep.app .n{color:var(--teal-t)}
+.pstep.trn{border-color:var(--slate)} .pstep.trn .n{color:var(--slate-t)}
+.pstep.sec{border-color:var(--violet)} .pstep.sec .n{color:var(--violet-t)}
+.pstep.lit{box-shadow:0 0 0 3px var(--amber),0 0 24px rgba(242,169,59,.4)}
+
+/* evaluation */
+table.plain{width:100%;border-collapse:collapse;font-size:15px}
+table.plain th,table.plain td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+table.plain th{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint)}
+.cmd{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13.5px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.cmd code{flex:1;overflow-x:auto;white-space:nowrap}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tstep{border-top:4px solid var(--amber);padding-top:12px}
+.tstep .d{font-family:var(--mono);font-size:12px;color:var(--amber-t)}
+.tstep b{display:block;font-family:var(--head);font-size:17px;margin:4px 0}
+.tstep p{font-size:14px;color:var(--mute)}
+
+footer{border-top:1px solid var(--line);padding:22px 28px;color:var(--faint);font-size:13px;text-align:center}
+
+@media (max-width:1100px){
+  .hero,.arch-layout,.sem-grid,.fb-grid,.sec-grid,.grid2{grid-template-columns:1fr}
+  .grid3,.grid4,.pipe5,.timeline{grid-template-columns:1fr 1fr}
+  .delta-grid{grid-template-columns:1fr}
+  .detail{position:static}
+  .sim-controls > .row{margin-left:0}
+  .stats{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  main{padding:24px 16px 60px}
+  .top{padding:10px 16px;gap:10px}
+  .brand-sub{display:none}
+  .hero h1{font-size:64px}
+  .h-view{font-size:32px}
+  .grid3,.grid4,.pipe5,.timeline,.buckets{grid-template-columns:1fr}
+  .arch-wrap{grid-template-columns:1fr;gap:18px}
+  .arch-svg{display:none}
+  .layer{grid-template-columns:1fr}
+  .fb-form{grid-template-columns:1fr}
+  .sim-controls{flex-direction:column;align-items:stretch}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="logo"></span>ANTP-Lite <span class="brand-sub">interactive explainer</span></div>
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-tab="overview"><span class="k">1</span>Overview</button>
+    <button class="tab" data-tab="architecture"><span class="k">2</span>Architecture</button>
+    <button class="tab" data-tab="application"><span class="k">3</span>Application layer</button>
+    <button class="tab" data-tab="transport"><span class="k">4</span>Transport layer</button>
+    <button class="tab" data-tab="security"><span class="k">5</span>Security</button>
+    <button class="tab" data-tab="simulator"><span class="k">6</span>Link simulator</button>
+    <button class="tab" data-tab="evaluation"><span class="k">7</span>Evaluation</button>
+  </nav>
+  <button class="icon-btn" id="themeBtn" title="Toggle light / dark theme" aria-label="Toggle light or dark theme">◐</button>
+</header>
+
+<main>
+
+<!-- ============================== OVERVIEW ============================== -->
+<section class="view" id="overview">
+  <div class="hero">
+    <div>
+      <p class="eyebrow">CSE 476/575 · AI/ML for mobile networks · Fall 2026</p>
+      <h1>ANTP-Lite</h1>
+      <p class="sub">Predictive meaning-aware transport and semantic delta sync for AI agent traffic</p>
+      <div class="authors">
+        <div class="author"><b>Edip Zahit Güney</b><span>220104004042</span></div>
+        <div class="author"><b>Nuri Ziya Kırtepe</b><span>210104004027</span></div>
+      </div>
+      <p class="inst">Instructor: Prof. Dr. Hasari Çelebi</p>
+    </div>
+    <div class="card traffic-card">
+      <div class="traffic-row">
+        <div class="lbl"><span style="color:var(--slate-t)">Human traffic · continuous</span><span class="mute">throughput matters</span></div>
+        <canvas id="cvHuman" width="560" height="130"></canvas>
+      </div>
+      <div class="traffic-row">
+        <div class="lbl"><span style="color:var(--coral-t)">AI agent traffic · bursty</span><span class="mute">burst latency matters</span></div>
+        <canvas id="cvAgent" width="560" height="130"></canvas>
+      </div>
+      <div class="legend" style="margin-top:2px">
+        <span><i style="background:var(--amber)"></i>inference (silent)</span>
+        <span><i style="background:var(--coral)"></i>tool calls</span>
+        <span><i style="background:var(--teal)"></i>context updates</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-head"><p class="eyebrow">The problem</p><h2 class="h-view" style="font-size:34px">Today’s stacks treat agent traffic like video</h2></div>
+  <div class="grid3 problem">
+    <div class="card"><div class="ico">⚠</div><h3>Every byte is equal</h3><p class="mute">An urgent tool call waits behind a history upload in the same TCP stream: head-of-line blocking.</p></div>
+    <div class="card"><div class="ico">⏱</div><h3>Reactive, not predictive</h3><p class="mute">Congestion control reacts after queues build up. Nothing anticipates the next tool-call burst.</p></div>
+    <div class="card"><div class="ico">⟳</div><h3>Context is resent raw</h3><p class="mute">Long conversation contexts travel token by token, even over a degraded mobile link.</p></div>
+  </div>
+
+  <div class="section-head" style="margin-top:48px"><p class="eyebrow">Our proposal · four pillars</p><h2 class="h-view" style="font-size:34px">A UDP protocol that knows what every byte is for</h2></div>
+  <div class="grid4">
+    <div class="card pillar" style="border-top-color:var(--coral)" data-go="transport:frame"><p class="k">Transport</p><h3>Meaning-aware frames</h3><p>CONTROL, DELTA, BULK: each class has its own priority and reliability.</p></div>
+    <div class="card pillar" style="border-top-color:var(--teal)" data-go="application:semantic"><p class="k">Application</p><h3>Semantic compression</h3><p>On a degraded link, DELTAs carry 384-byte intent vectors instead of tokens.</p></div>
+    <div class="card pillar" data-go="transport:predictor"><p class="k">Transport · ML</p><h3>Proactive predictor</h3><p>Forecasts tool-call bursts and pauses BULK before they arrive.</p></div>
+    <div class="card pillar" style="border-top-color:var(--violet)" data-go="security"><p class="k">Security</p><h3>Authenticated priority</h3><p>HMAC tags and replay windows stop anyone faking urgency.</p></div>
+  </div>
+
+  <div class="section-head" style="margin-top:48px"><p class="eyebrow">Layer by layer</p><h2 class="h-view" style="font-size:34px">What we redesign, and what we leave alone</h2></div>
+  <div class="layers">
+    <div class="layer l-ml" data-go="transport:predictor"><span class="ln">NEW · Cross-layer ML</span><span class="ld">ML predictor reads link metrics and agent inference timing; drives the scheduler and the compressor.</span><span class="go">open →</span></div>
+    <div class="layer l-app" data-go="application:classifier"><span class="ln">Application</span><span class="ld">Traffic classifier, delta engine, semantic compressor and decoder, server pipeline.</span><span class="go">open →</span></div>
+    <div class="layer l-trn" data-go="transport:frame"><span class="ln">Transport</span><span class="ld">ANTP frames over UDP, strict-priority scheduler, per-class loss recovery.</span><span class="go">open →</span></div>
+    <div class="layer l-sec" data-go="security"><span class="ln">Security (cross-cutting)</span><span class="ld">Truncated HMAC-SHA256 on every frame, sliding replay window per stream.</span><span class="go">open →</span></div>
+    <div class="layer l-low" data-go="simulator"><span class="ln">Network · Link · Physical</span><span class="ld">Unchanged. The mobile link is emulated with Linux tc netem: delay, loss, rate cap.</span><span class="go">open →</span></div>
+  </div>
+  <p class="keyhint">Tip: press <kbd>1</kbd>–<kbd>7</kbd> to jump between sections, <kbd>←</kbd> <kbd>→</kbd> to step through them.</p>
+</section>
+
+<!-- ============================== ARCHITECTURE ============================== -->
+<section class="view" id="architecture">
+  <div class="section-head">
+    <p class="eyebrow">System architecture</p>
+    <h2 class="h-view">Click a component, or trace a frame end to end</h2>
+  </div>
+  <div class="trace-bar">
+    <div class="seg" id="traceSeg">
+      <button data-trace="tool" class="on">Tool call (CONTROL)</button>
+      <button data-trace="delta">Context delta, degraded link</button>
+      <button data-trace="predict">Predictor loop</button>
+    </div>
+    <button class="btn small" id="trPrev">◀ Prev</button>
+    <button class="btn small primary" id="trNext">Next step ▶</button>
+    <button class="btn small" id="trAuto">Auto-play</button>
+    <button class="btn small" id="trReset">Reset</button>
+  </div>
+  <div class="trace-cap" id="traceCap"></div>
+  <div class="arch-layout">
+    <div>
+      <div class="arch-wrap" id="archWrap">
+        <svg class="arch-svg" id="archSvg" aria-hidden="true"></svg>
+        <div class="arch-col">
+          <div class="col-title">Agent client · mobile / edge</div>
+          <button class="comp app" data-id="app"><b>Agent app</b><span>tool-call loop, context</span></button>
+          <button class="comp app" data-id="classifier"><b>Traffic classifier</b><span>CONTROL | DELTA | BULK</span></button>
+          <button class="comp app" data-id="delta"><b>Delta engine</b><span>versioned state, resync</span></button>
+          <button class="comp app" data-id="compressor"><b>Semantic compressor</b><span>embedding → intent vector</span></button>
+          <button class="comp trn" data-id="scheduler"><b>Priority scheduler + HMAC</b><span>CONTROL &gt; DELTA &gt; BULK</span></button>
+          <button class="comp trn" data-id="udpc"><b>UDP socket</b><span>ANTP frames out</span></button>
+        </div>
+        <div class="arch-col mid">
+          <div class="col-title">Cross-layer intelligence</div>
+          <button class="comp ml big" data-id="predictor"><b>ML predictor</b><span>scikit-learn</span>
+            <span class="io">INPUTS</span>
+            <ul><li>RTT, loss, bandwidth</li><li>agent inference durations</li></ul>
+            <span class="io">OUTPUTS</span>
+            <ul><li>tool-call burst forecast</li><li>degraded-mode flag</li></ul>
+          </button>
+          <button class="comp lnk" data-id="link"><b>Emulated mobile link</b><span>tc netem: loss, RTT, rate cap</span></button>
+        </div>
+        <div class="arch-col">
+          <div class="col-title">Agent server · tool / LLM host</div>
+          <button class="comp app" data-id="llm"><b>LLM inference</b><span>edge or cloud model</span></button>
+          <button class="comp app" data-id="tool"><b>Tool executor</b><span>runs the requested tool</span></button>
+          <button class="comp app" data-id="decoder"><b>Semantic decoder + delta apply</b><span>version check, intent → context</span></button>
+          <button class="comp trn" data-id="dispatcher"><b>Frame dispatcher</b><span>CONTROL first, BULK last</span></button>
+          <button class="comp sec" data-id="hmac"><b>HMAC verify</b><span>+ anti-replay window</span></button>
+          <button class="comp trn" data-id="udps"><b>UDP socket</b><span>ANTP frames in</span></button>
+        </div>
+        <div class="trace-dot" id="traceDot"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--teal)"></i>Application layer</span>
+        <span><i style="background:var(--slate)"></i>Transport layer</span>
+        <span><i style="background:var(--amber)"></i>ML predictor (transport, cross-layer)</span>
+        <span><i style="background:var(--violet)"></i>Security</span>
+        <span><i style="background:var(--coral)"></i>Emulated mobile link</span>
+      </div>
+    </div>
+    <aside class="card detail" id="detail"></aside>
+  </div>
+</section>
+
+<!-- ============================== APPLICATION ============================== -->
+<section class="view" id="application">
+  <div class="section-head">
+    <p class="eyebrow">Layer · Application</p>
+    <h2 class="h-view">Meaning lives at the application layer</h2>
+    <p class="lede">The agent knows what each message is. We keep that knowledge, ship only what changed, and shrink it when the link is bad.</p>
+  </div>
+  <div class="subnav" data-for="application">
+    <button data-sub="classifier" class="on">① Traffic classifier</button>
+    <button data-sub="delta">② Delta engine</button>
+    <button data-sub="semantic">③ Semantic compressor</button>
+    <button data-sub="server">④ Server pipeline</button>
+  </div>
+
+  <!-- classifier -->
+  <div class="subview on" id="sub-classifier">
+    <div class="grid2" style="grid-template-columns:1fr 1.4fr">
+      <div class="card stack">
+        <h3>Every message gets a class</h3>
+        <p class="mute">Rule-first: the agent runtime already tags tool calls and context edits. A tiny fallback model handles anything untagged. The class becomes 2 bits in byte 0 of the frame.</p>
+        <table class="plain" style="font-size:14px">
+          <tr><th>Class</th><th>Priority</th><th>Reliability</th></tr>
+          <tr><td><span class="cls-pill c-C">CONTROL</span></td><td>P0 highest</td><td>reliable, fast retransmit</td></tr>
+          <tr><td><span class="cls-pill c-D">DELTA</span></td><td>P1</td><td>reliable, versioned, resync</td></tr>
+          <tr><td><span class="cls-pill c-B">BULK</span></td><td>P2 lowest</td><td>best effort, pausable</td></tr>
+        </table>
+        <div>
+          <p class="fld mono" style="font-size:12px;color:var(--faint);margin-bottom:6px">TRY YOUR OWN MESSAGE</p>
+          <div class="row"><input type="text" id="clsInput" style="flex:1" placeholder='e.g. get_weather(city="Gebze") or "history turns 1-80"'><button class="btn" id="clsTry">Classify</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row" style="margin-bottom:12px"><h3 style="margin:0">Agent event stream</h3><span class="spacer"></span><button class="btn small primary" id="clsNext">Classify next ▶</button><button class="btn small" id="clsAll">All</button><button class="btn small" id="clsReset">Reset</button></div>
+        <div class="incoming" id="clsIncoming"></div>
+        <div class="buckets">
+          <div class="bucket C" id="bkC"><h4>CONTROL</h4><p class="bd">tool calls, results, cancel, ACK</p></div>
+          <div class="bucket D" id="bkD"><h4>DELTA</h4><p class="bd">context changes</p></div>
+          <div class="bucket B" id="bkB"><h4>BULK</h4><p class="bd">history, logs, attachments</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- delta engine -->
+  <div class="subview" id="sub-delta">
+    <div class="card" style="margin-bottom:18px">
+      <div class="row">
+        <button class="btn primary" id="dAppendU">+ User turn</button>
+        <button class="btn" id="dAppendT">+ Tool result</button>
+        <button class="btn" id="dEdit">Edit last turn</button>
+        <button class="btn" id="dDrop">Drop oldest turn</button>
+        <label class="toggle" style="margin-left:10px"><input type="checkbox" id="dLose"> Lose the next DELTA on the link</label>
+        <span class="spacer"></span>
+        <button class="btn small" id="dReset">Reset</button>
+      </div>
+    </div>
+    <div class="delta-grid">
+      <div class="card ctx"><h4>Client context <span class="ver" id="cVer">v41</span></h4><div id="cTurns"></div></div>
+      <div class="card">
+        <h3 style="font-size:18px">On the wire</h3>
+        <div class="track" id="dTrack"></div>
+        <div class="wirelog" id="dLog"></div>
+        <p class="note" style="margin-top:10px">Each DELTA names base → new version. The server applies it only if the base matches; otherwise it asks for a RESYNC and the client sends a snapshot.</p>
+      </div>
+      <div class="card ctx"><h4>Server context <span class="ver" id="sVer">v41</span></h4><div id="sTurns"></div></div>
+    </div>
+  </div>
+
+  <!-- semantic -->
+  <div class="subview" id="sub-semantic">
+    <div class="sem-grid">
+      <div class="card stack">
+        <h3>DELTA text</h3>
+        <textarea id="semText" rows="7">User update: please book the 09:40 train from Gebze to Ankara tomorrow morning, and make sure it is a window seat in a quiet carriage. Keep the total under 600 TL per ticket. If the 09:40 is full, the 10:15 is acceptable, but nothing after 11:00 because of the 13:00 meeting in Ankara. Use the saved payment card, send the tickets by e-mail, and add the trip to the calendar with a reminder one hour before departure. Last time the booking was cancelled because of a delay, so prefer the high-speed YHT service and avoid connections. Also check whether a return trip on Friday evening is possible within the same budget, and tell me the options before booking the return.</textarea>
+        <div class="row">
+          <label class="toggle"><input type="checkbox" id="semDegraded" checked> Link degraded (predictor flag)</label>
+        </div>
+        <div class="bars" id="semBars"></div>
+        <div class="sendbox" id="semSend"></div>
+      </div>
+      <div class="card stack">
+        <h3>Intent vector · 384 × int8</h3>
+        <p class="mute" style="font-size:14px">Each cell is one dimension, quantized to one byte. Same size for a 5-word or a 500-word delta.</p>
+        <div class="heat" id="semHeat"></div>
+        <h3 style="margin-top:10px;font-size:18px">Server side: nearest match in shared context memory</h3>
+        <div class="nn" id="semNN"></div>
+        <p class="note">Illustrative only: a hashed bag-of-words vector stands in for the real sentence encoder (MiniLM-class, 384-d) planned for the prototype.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- server pipeline -->
+  <div class="subview" id="sub-server">
+    <div class="row" style="margin-bottom:16px"><button class="btn primary" id="pipeRun">▶ Send a frame through the server</button><div class="seg" id="pipeKind"><button class="on" data-k="ok">Valid CONTROL</button><button data-k="forged">Forged tag</button><button data-k="gap">DELTA with a version gap</button></div></div>
+    <div class="pipe5" id="pipe5">
+      <div class="pstep trn"><p class="n">01</p><h4>UDP socket</h4><p>Receives the datagram; no parsing beyond the length check yet.</p></div>
+      <div class="pstep sec"><p class="n">02</p><h4>HMAC verify + replay</h4><p>Recompute the tag, check the sequence window. Forged or replayed frames stop here, cheaply.</p></div>
+      <div class="pstep trn"><p class="n">03</p><h4>Frame dispatcher</h4><p>Reassemble, ACK/NACK, and serve CONTROL first, DELTA next, BULK last.</p></div>
+      <div class="pstep app"><p class="n">04</p><h4>Decode + delta apply</h4><p>Version check, intent vector to context, RESYNC on a gap.</p></div>
+      <div class="pstep app"><p class="n">05</p><h4>Tool executor → LLM</h4><p>Run the tool, return the result as CONTROL, feed the model.</p></div>
+    </div>
+    <div class="card" style="margin-top:18px"><p id="pipeMsg" class="mute">Pick a frame type and press the button to follow it through the server stack.</p></div>
+  </div>
+</section>
+
+<!-- ============================== TRANSPORT ============================== -->
+<section class="view" id="transport">
+  <div class="section-head">
+    <p class="eyebrow">Layer · Transport</p>
+    <h2 class="h-view">Binary frames, strict priority, and a predictor</h2>
+    <p class="lede">ANTP-Lite runs on UDP so it can choose, per frame, what goes first and what gets retransmitted.</p>
+  </div>
+  <div class="subnav" data-for="transport">
+    <button data-sub="frame" class="on">① Frame format</button>
+    <button data-sub="sched">② Priority scheduler</button>
+    <button data-sub="predictor">③ ML predictor</button>
+  </div>
+
+  <div class="subview on" id="sub-frame">
+    <div class="fb-grid">
+      <div class="card">
+        <h3>Build a frame</h3>
+        <div class="fb-form">
+          <label class="fld">CLASS<select id="fCls"><option>CONTROL</option><option>DELTA</option><option>BULK</option></select></label>
+          <label class="fld">OP CODE<select id="fOp"><option>DATA</option><option>ACK</option><option>NACK</option><option>RESYNC</option><option>SNAPSHOT</option><option>INTENT</option><option>PING</option></select></label>
+          <label class="fld">STREAM ID<input type="number" id="fStream" value="7" min="0" max="65535"></label>
+          <label class="fld">SEQUENCE<input type="number" id="fSeq" value="1042" min="0"></label>
+          <label class="fld">CONTEXT VERSION<input type="number" id="fVer" value="42" min="0"></label>
+          <div class="fld" style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute);font-family:var(--mono)">FLAGS<span class="flags"><label><input type="checkbox" id="fAck" checked> ACK requested</label><label><input type="checkbox" id="fComp"> compressed</label></span></div>
+          <label class="fld full">PAYLOAD (UTF-8, ≤ 1200 B)<textarea id="fPay" rows="3">{"tool":"search_trains","args":{"from":"Gebze","to":"Ankara","dep":"09:40"}}</textarea></label>
+          <label class="fld full">SESSION KEY (HMAC)<input type="text" id="fKey" value="demo-session-key"></label>
+        </div>
+        <p class="note" style="margin-top:12px">The tag below is a real HMAC-SHA256 computed in your browser, truncated to 16 bytes.</p>
+      </div>
+      <div class="card">
+        <div class="row" style="margin-bottom:10px"><h3 style="margin:0">Bytes on the wire</h3><span class="spacer"></span><span class="mono mute" id="fSize"></span></div>
+        <div class="hex" id="fHex"></div>
+        <table class="ftable" id="fTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="subview" id="sub-sched">
+    <div class="grid2" style="grid-template-columns:1.2fr 1fr">
+      <div class="card stack">
+        <div class="row"><h3 style="margin:0">Sender queues</h3><span class="spacer"></span><div class="seg" id="schMode"><button data-m="prio" class="on">ANTP strict priority</button><button data-m="fifo">FIFO (like one TCP stream)</button></div></div>
+        <div class="row">
+          <button class="btn small" data-add="C"><span class="cls-pill c-C">+ CONTROL</span></button>
+          <button class="btn small" data-add="D"><span class="cls-pill c-D">+ DELTA</span></button>
+          <button class="btn small" data-add="B"><span class="cls-pill c-B">+ BULK</span></button>
+          <button class="btn small" id="schScenario">Load “burst behind history” scenario</button>
+        </div>
+        <div class="lanes" id="schLanes"></div>
+        <div class="row"><button class="btn primary" id="schStep">Transmit next ▶</button><button class="btn" id="schDrain">Transmit all</button><button class="btn small" id="schReset">Reset</button></div>
+        <p class="mute" id="schWhy" style="min-height:26px"></p>
+      </div>
+      <div class="card stack">
+        <h3>Wire order</h3>
+        <div class="wireout" id="schOut"></div>
+        <table class="plain" style="font-size:14px;margin-top:6px">
+          <tr><th>Class</th><th>Loss recovery</th></tr>
+          <tr><td><span class="cls-pill c-C">CONTROL</span></td><td>Selective ACK; fast retransmit on NACK or timeout</td></tr>
+          <tr><td><span class="cls-pill c-D">DELTA</span></td><td>Reliable in version order; a gap triggers RESYNC</td></tr>
+          <tr><td><span class="cls-pill c-B">BULK</span></td><td>None: backfilled later or dropped</td></tr>
+        </table>
+        <p class="note">Starvation guard: BULK keeps a small token-bucket share (tunable, e.g. 5%) except inside a predicted-burst window.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="subview" id="sub-predictor">
+    <div class="card stack">
+      <div class="row">
+        <h3 style="margin:0">P(tool-call burst within H) over a synthetic agent trace</h3>
+        <span class="spacer"></span>
+        <button class="btn small" id="prNew">New trace</button>
+      </div>
+      <canvas class="fluid" id="prCanvas" width="1240" height="330"></canvas>
+      <div class="grid3" style="gap:26px">
+        <div class="ctl-group"><span>Threshold θ = <b id="prThV">0.50</b></span><input type="range" id="prTh" min="0.05" max="0.95" step="0.05" value="0.5"></div>
+        <div class="ctl-group"><span>Horizon H = <b id="prHV">160</b> ms</span><input type="range" id="prH" min="40" max="600" step="20" value="160"></div>
+        <div class="ctl-group"><span>Needed lead (modem buffer drain) = <b>128 ms</b></span><p class="mute" style="font-size:14px">32 KB buffer at 2 Mbit/s. A burst is “caught” if BULK was paused at least this long before it.</p></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><p class="k">Bursts caught</p><p class="v" id="prCaught">–</p></div>
+        <div class="stat"><p class="k">Bursts missed</p><p class="v" id="prMissed">–</p></div>
+        <div class="stat"><p class="k">BULK paused</p><p class="v" id="prPaused">–</p></div>
+        <div class="stat"><p class="k">Wasted pause</p><p class="v" id="prWaste">–</p></div>
+      </div>
+      <div class="grid3">
+        <div><p class="eyebrow" style="color:var(--amber-t)">Inputs</p><p class="mute" style="font-size:14.5px">RTT and its variance, loss rate (EWMA), delivered bandwidth, time since the last LLM call, recent inference durations, queue depth per class.</p></div>
+        <div><p class="eyebrow" style="color:var(--amber-t)">Model</p><p class="mute" style="font-size:14.5px">scikit-learn gradient-boosted trees: a classifier for P(burst within H) and a regressor for time to burst, evaluated every 50 ms. This demo uses the empirical hazard of past inference durations, the signal those models learn.</p></div>
+        <div><p class="eyebrow" style="color:var(--amber-t)">Actions</p><p class="mute" style="font-size:14.5px">P &gt; θ → pause BULK until the burst plus a guard. Degraded link → semantic compression on. Time to burst → pace DELTA.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SECURITY ============================== -->
+<section class="view" id="security">
+  <div class="section-head">
+    <p class="eyebrow">Security</p>
+    <h2 class="h-view">Nobody gets to fake urgency</h2>
+    <p class="lede">Priority is valuable, so it must be authenticated. Try to cheat the receiver below: every check is computed for real in the browser.</p>
+  </div>
+  <div class="sec-grid">
+    <div class="card stack">
+      <h3>Sender (stream 7)</h3>
+      <div class="row">
+        <label class="fld" style="flex:1">CLASS<select id="sCls"><option>BULK</option><option>DELTA</option><option>CONTROL</option></select></label>
+        <label class="fld" style="flex:2">PAYLOAD<input type="text" id="sPay" value="history chunk 17/40"></label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="sSend">Send fresh frame</button>
+        <button class="btn" id="sReplay">Replay last frame</button>
+      </div>
+      <div class="row">
+        <button class="btn danger" id="sUpgrade">Attack: flip class bits to CONTROL</button>
+        <button class="btn danger" id="sForge">Attack: tag with wrong key</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="sSkip">Send out of order (+5)</button>
+        <label class="fld" style="flex-direction:row;align-items:center;gap:8px">SEQ<input type="number" id="sSeqIn" style="width:110px"></label>
+        <button class="btn" id="sSeqSend">Send with this seq</button>
+      </div>
+      <div class="log" id="sLog"></div>
+    </div>
+    <div class="card stack">
+      <h3>Receiver: 64-wide replay window</h3>
+      <div class="window" id="sWin"></div>
+      <div class="wlabels"><span id="sLo">–</span><span>newest →</span><span id="sHi">–</span></div>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat"><p class="k">Accepted</p><p class="v ok" id="sAcc">0</p></div>
+        <div class="stat"><p class="k">Rejected</p><p class="v bad" id="sRej">0</p></div>
+        <div class="stat"><p class="k">Highest seq</p><p class="v" id="sTop">–</p></div>
+      </div>
+      <div>
+        <div class="threat"><b>Priority spoofing</b><p>The tag covers byte 0, so flipping the class bits breaks it. A bad tag is dropped before the scheduler.</p></div>
+        <div class="threat"><b>Replay</b><p>A sequence number already in the window, or older than the window, is rejected. A missing one inside the window is accepted once.</p></div>
+        <div class="threat"><b>Key</b><p>Prototype: per-session pre-shared secret. Future work: derive it from a TLS 1.3 / QUIC handshake.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SIMULATOR ============================== -->
+<section class="view" id="simulator">
+  <div class="section-head">
+    <p class="eyebrow">Link simulator</p>
+    <h2 class="h-view">Same link, same agent, different stacks</h2>
+    <p class="lede">A toy discrete-event model of one agent on a mobile link. Degrade the link, then switch the ANTP-Lite features on and off and watch the task completion time.</p>
+  </div>
+  <div class="card stack">
+    <div class="sim-controls">
+      <div class="ctl-group"><span>Mobile link (tc netem profile)</span>
+        <div class="seg" id="simProfile"><button data-p="good">Good 4G</button><button data-p="degraded" class="on">Degraded</button><button data-p="edge">Cell edge</button></div></div>
+      <div class="ctl-group"><span>Stack</span>
+        <div class="seg" id="simStack"><button data-s="http">HTTP/1.1 FIFO</button><button data-s="antp" class="on">ANTP-Lite</button></div></div>
+      <div class="ctl-group"><span>ANTP-Lite features</span>
+        <div class="row" style="gap:18px">
+          <label class="toggle"><input type="checkbox" id="simPrio" checked> Priority</label>
+          <label class="toggle"><input type="checkbox" id="simPred" checked> ML predictor</label>
+          <label class="toggle"><input type="checkbox" id="simComp" checked> Semantic compression</label>
+        </div></div>
+      <div class="row" style="justify-content:flex-end">
+        <div class="ctl-group" style="width:170px"><span>Predictor θ <b id="simThV">0.25</b></span><input type="range" id="simTh" min="0.1" max="0.9" step="0.05" value="0.25"></div>
+        <div class="ctl-group" style="width:130px"><span>Speed <b id="simSpdV">1×</b></span><input type="range" id="simSpd" min="0.25" max="3" step="0.25" value="1"></div>
+        <button class="btn primary" id="simPlay">▶ Run</button>
+        <button class="btn" id="simReset">Reset</button>
+      </div>
+    </div>
+    <canvas class="fluid" id="simCanvas" width="1240" height="420" style="background:var(--bg2);border:1px solid var(--line)"></canvas>
+    <div class="stats">
+      <div class="stat"><p class="k">Tasks completed</p><p class="v" id="stTasks">0</p></div>
+      <div class="stat"><p class="k">Last task time</p><p class="v" id="stLast">–</p></div>
+      <div class="stat"><p class="k">p50 / p99 task time</p><p class="v" id="stP">–</p></div>
+      <div class="stat"><p class="k">Bytes per task</p><p class="v" id="stBytes">–</p></div>
+    </div>
+    <canvas class="fluid" id="tctCanvas" width="1240" height="170" style="background:var(--bg2);border:1px solid var(--line)"></canvas>
+  </div>
+
+  <div class="card stack" style="margin-top:22px">
+    <div class="row"><h3 style="margin:0">Head-to-head comparison</h3><span class="spacer"></span><span class="mono mute" id="cmpProg"></span><button class="btn primary" id="cmpRun">Run 3 × 3-minute comparison</button></div>
+    <p class="mute">Runs the same synthetic workload (same seeds) through four stacks on the selected link profile and θ. Lower θ pauses BULK earlier: shorter tool-call delays, but less BULK goodput.</p>
+    <div id="cmpOut"></div>
+    <div class="warnbox">Illustrative toy model to explain the mechanisms, not experimental results. The real evaluation uses the Python prototype over tc netem.</div>
+    <details style="margin-top:6px"><summary class="mute" style="cursor:pointer">Model assumptions</summary>
+      <ul class="mute" style="font-size:14px">
+        <li>Agent loop: inference time ~ lognormal around 1.5 s; then 3–5 tool calls (220–480 B) and one context delta (1.5–4.5 KB); tool runs 80 ms; repeat.</li>
+        <li>A history upload keeps 24 KB of BULK queued at the sender at all times.</li>
+        <li>Lower-layer (modem / qdisc) buffer of 32 KB that the sender cannot reorder: the reason prediction helps even with priority.</li>
+        <li>HTTP/1.1: 260 B headers per message, JSON payloads, one in-order TCP stream, RTO = max(200 ms, RTT). gRPC: 60 B per message, protobuf (0.7× size), same TCP stream.</li>
+        <li>ANTP-Lite: 34 B per frame over UDP, CONTROL/DELTA retransmitted on NACK, BULK never retransmitted, intent vectors of 384 B on degraded links.</li>
+        <li>Task completion time: from the end of inference until every CONTROL and DELTA frame of that burst is delivered.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<!-- ============================== EVALUATION ============================== -->
+<section class="view" id="evaluation">
+  <div class="section-head">
+    <p class="eyebrow">Implementation and evaluation plan</p>
+    <h2 class="h-view">How we will build it and how we will measure it</h2>
+  </div>
+  <div class="grid3">
+    <div class="card"><p class="eyebrow">Baseline 1</p><h3>HTTP/1.1 + JSON</h3><p class="mute">What most agent APIs use today: one request per call, text payloads, TCP in-order delivery.</p></div>
+    <div class="card"><p class="eyebrow">Baseline 2</p><h3>gRPC</h3><p class="mute">HTTP/2 + protobuf: binary and multiplexed, but still one TCP byte stream underneath.</p></div>
+    <div class="card" style="border-color:var(--amber)"><p class="eyebrow" style="color:var(--amber-t)">Ours</p><h3>ANTP-Lite</h3><p class="mute">UDP, meaning-aware frames, ML predictor, semantic deltas, HMAC.</p></div>
+  </div>
+
+  <div class="grid2" style="margin-top:22px">
+    <div class="card">
+      <h3>Metrics</h3>
+      <table class="plain">
+        <tr><th>Metric</th><th>Definition</th></tr>
+        <tr><td><b>p99 task completion time</b></td><td class="mute">99th percentile of time from the end of inference until the agent can act on every tool result</td></tr>
+        <tr><td><b>Bytes per task</b></td><td class="mute">CONTROL + DELTA bytes on the wire (headers and retransmissions included) per completed task</td></tr>
+        <tr><td><b>Outage recovery time</b></td><td class="mute">Time from the end of a link blackout until the next task completes</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Mobile link profiles (proposed)</h3>
+      <table class="plain">
+        <tr><th>Profile</th><th>RTT</th><th>Loss</th><th>Rate</th></tr>
+        <tr><td>Good 4G</td><td>40 ms</td><td>0.1 %</td><td>20 Mbit/s</td></tr>
+        <tr><td>Degraded</td><td>150 ms</td><td>2 %</td><td>2 Mbit/s</td></tr>
+        <tr><td>Cell edge</td><td>300 ms</td><td>5 %</td><td>0.5 Mbit/s</td></tr>
+        <tr><td>Outage</td><td colspan="3">100 % loss for 3 s, then the Degraded profile</td></tr>
+      </table>
+      <div class="cmd"><code>sudo tc qdisc add dev eth0 root netem delay 75ms loss 2% rate 2mbit</code><button class="btn small" data-copy>Copy</button></div>
+      <div class="cmd"><code>sudo tc qdisc change dev eth0 root netem loss 100%</code><button class="btn small" data-copy>Copy</button></div>
+      <p class="note" style="margin-top:8px">netem delay is one-way per interface: 75 ms on each side gives a 150 ms RTT.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <h3>Prototype modules (Python asyncio)</h3>
+    <div class="grid3" style="margin-top:10px">
+      <div><p class="mono" style="color:var(--amber-t)">frame.py</p><p class="mute">Pack and parse the 18 B header and 16 B tag with struct.</p></div>
+      <div><p class="mono" style="color:var(--amber-t)">scheduler.py</p><p class="mute">Three asyncio priority queues, pacing, ACK / NACK, starvation guard.</p></div>
+      <div><p class="mono" style="color:var(--amber-t)">delta.py</p><p class="mute">Versioned context store, delta ops, RESYNC and snapshots.</p></div>
+      <div><p class="mono" style="color:var(--amber-t)">semantic.py</p><p class="mute">sentence-transformers encoder, int8 quantization, nearest-neighbour decode.</p></div>
+      <div><p class="mono" style="color:var(--amber-t)">predictor.py</p><p class="mute">Feature window, scikit-learn models, pause and degraded-mode decisions.</p></div>
+      <div><p class="mono" style="color:var(--amber-t)">security.py</p><p class="mute">HMAC-SHA256 tags with the hmac module, replay window bitmap.</p></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <h3>Experiment matrix</h3>
+    <p class="mute">3 stacks × 4 link profiles × 10 seeds of the synthetic agent trace, each run 5 minutes. Ablations for ANTP-Lite: priority only, + predictor, + semantic compression.</p>
+    <h3 style="margin-top:22px">Expected advantages (hypotheses to test)</h3>
+    <div class="grid3" style="margin-top:10px">
+      <div class="tstep" style="border-top-color:var(--coral)"><b>Lower p99 task time</b><p>Proactive lane clearing and strict priority keep tool calls out of queues.</p></div>
+      <div class="tstep" style="border-top-color:var(--teal)"><b>Fewer bytes per task</b><p>Versioned deltas and intent vectors stop raw token repetition.</p></div>
+      <div class="tstep"><b>Faster recovery</b><p>Loss recovery serves agent actions before old history.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>ANTP-Lite · CSE 476/575 Term Project · Edip Zahit Güney (220104004042) · Nuri Ziya Kırtepe (210104004027)</footer>
+
+<script>
+'use strict';
+/* =================================================================
+   helpers
+   ================================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const enc = new TextEncoder();
+const hex2 = b => b.toString(16).padStart(2, '0');
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+let COL = {};
+function refreshColors() {
+  COL = { text: css('--text'), mute: css('--mute'), faint: css('--faint'), line: css('--line'), bg2: css('--bg2'), panel: css('--panel'),
+    C: css('--coral'), D: css('--teal'), B: css('--slate'), A: css('--amber'), V: css('--violet'),
+    Ct: css('--coral-t'), Dt: css('--teal-t'), Bt: css('--slate-t'), At: css('--amber-t') };
+}
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function pct(arr, p) { if (!arr.length) return NaN; const s = [...arr].sort((a, b) => a - b); const i = Math.min(s.length - 1, Math.ceil(p / 100 * s.length) - 1); return s[Math.max(0, i)]; }
+function fmtMs(v) { if (!isFinite(v)) return '–'; return v >= 1000 ? (v / 1000).toFixed(2) + ' s' : Math.round(v) + ' ms'; }
+function fmtB(v) { if (!isFinite(v)) return '–'; return v >= 1024 ? (v / 1024).toFixed(1) + ' KB' : Math.round(v) + ' B'; }
+function setupCanvas(cv) { const dpr = window.devicePixelRatio || 1; const w = +cv.getAttribute('width'), h = +cv.getAttribute('height'); if (!cv._lw) { cv._lw = w; cv._lh = h; } if (cv._dpr !== dpr) { cv.width = cv._lw * dpr; cv.height = cv._lh * dpr; cv._dpr = dpr; } const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return ctx; }
+function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+/* =================================================================
+   SHA-256 + HMAC (pure JS, works from file://)
+   ================================================================= */
+const K256 = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256(msg) {
+  const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const l = msg.length, padLen = ((l + 9 + 63) >> 6) << 6;
+  const m = new Uint8Array(padLen); m.set(msg); m[l] = 0x80;
+  const dv = new DataView(m.buffer);
+  dv.setUint32(padLen - 8, Math.floor(l / 0x20000000)); dv.setUint32(padLen - 4, (l << 3) >>> 0);
+  const W = new Uint32Array(64);
+  for (let i = 0; i < padLen; i += 64) {
+    for (let t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4);
+    for (let t = 16; t < 64; t++) {
+      const x = W[t - 15], y = W[t - 2];
+      const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+      const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+      W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let t = 0; t < 64; t++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K256[t] + W[t]) >>> 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const mj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + mj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  const out = new Uint8Array(32); const ov = new DataView(out.buffer);
+  for (let i = 0; i < 8; i++) ov.setUint32(i * 4, H[i]);
+  return out;
+}
+function concatB(...arrs) { const n = arrs.reduce((s, a) => s + a.length, 0); const o = new Uint8Array(n); let p = 0; for (const a of arrs) { o.set(a, p); p += a.length; } return o; }
+function hmacSha256(key, msg) {
+  if (key.length > 64) key = sha256(key);
+  const k = new Uint8Array(64); k.set(key);
+  const ip = k.map(b => b ^ 0x36), op = k.map(b => b ^ 0x5c);
+  return sha256(concatB(op, sha256(concatB(ip, msg))));
+}
+function ctEqual(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; }
+
+/* =================================================================
+   ANTP frame codec
+   ================================================================= */
+const CLS_ID = { CONTROL: 0, DELTA: 1, BULK: 2 };
+const CLS_NAME = ['CONTROL', 'DELTA', 'BULK', 'RESERVED'];
+const OPS = { DATA: 1, ACK: 2, NACK: 3, RESYNC: 4, SNAPSHOT: 5, INTENT: 6, PING: 7 };
+const OP_NAME = Object.fromEntries(Object.entries(OPS).map(([k, v]) => [v, k]));
+function encodeFrame(f, keyStr) {
+  let payload = enc.encode(f.payload || '');
+  if (payload.length > 1200) payload = payload.slice(0, 1200);
+  const hdr = new Uint8Array(18); const dv = new DataView(hdr.buffer);
+  hdr[0] = (1 << 4) | (CLS_ID[f.cls] << 2) | (f.ack ? 2 : 0) | (f.comp ? 1 : 0);
+  hdr[1] = OPS[f.op] || 1;
+  dv.setUint16(2, f.stream & 0xffff); dv.setUint32(4, f.seq >>> 0); dv.setUint32(8, f.ver >>> 0);
+  dv.setUint32(12, f.ts >>> 0); dv.setUint16(16, payload.length);
+  const body = concatB(hdr, payload);
+  const tag = hmacSha256(enc.encode(keyStr), body).slice(0, 16);
+  return concatB(body, tag);
+}
+function decodeFrame(b) {
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const len = dv.getUint16(16);
+  return { ver: b[0] >> 4, cls: CLS_NAME[(b[0] >> 2) & 3], ack: !!(b[0] & 2), comp: !!(b[0] & 1), op: OP_NAME[b[1]] || '?', stream: dv.getUint16(2), seq: dv.getUint32(4), cver: dv.getUint32(8), ts: dv.getUint32(12), len, body: b.slice(0, 18 + len), tag: b.slice(18 + len, 34 + len) };
+}
+
+/* =================================================================
+   tabs, subtabs, theme
+   ================================================================= */
+const TABS = ['overview', 'architecture', 'application', 'transport', 'security', 'simulator', 'evaluation'];
+let current = 'overview';
+function showTab(id, sub) {
+  if (!TABS.includes(id)) id = 'overview';
+  current = id;
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === id));
+  $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  if (sub) showSub(id, sub);
+  history.replaceState(null, '', '#' + id + (sub ? ':' + sub : ''));
+  window.scrollTo(0, 0);
+  requestAnimationFrame(() => onShown(id));
+}
+function showSub(view, sub) {
+  const nav = $(`.subnav[data-for="${view}"]`); if (!nav) return;
+  $$('button', nav).forEach(b => b.classList.toggle('on', b.dataset.sub === sub));
+  $$('.subview', $('#' + view)).forEach(s => s.classList.toggle('on', s.id === 'sub-' + sub));
+  requestAnimationFrame(() => onSubShown(sub));
+}
+function onShown(id) {
+  if (id === 'architecture') drawArch();
+  if (id === 'transport') { const on = $('#transport .subnav button.on'); if (on) onSubShown(on.dataset.sub); }
+  if (id === 'simulator') drawSim();
+}
+function onSubShown(sub) { if (sub === 'predictor') drawPredictor(); if (sub === 'frame') renderFrame(); if (sub === 'semantic') renderSemantic(); }
+$$('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$$('.subnav').forEach(nav => $$('button', nav).forEach(b => b.addEventListener('click', () => showSub(nav.dataset.for, b.dataset.sub))));
+$$('[data-go]').forEach(e => e.addEventListener('click', () => { const [v, s] = e.dataset.go.split(':'); showTab(v, s); }));
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,select')) return;
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 7) showTab(TABS[n - 1]);
+  else if (e.key === 'ArrowRight') showTab(TABS[(TABS.indexOf(current) + 1) % TABS.length]);
+  else if (e.key === 'ArrowLeft') showTab(TABS[(TABS.indexOf(current) + TABS.length - 1) % TABS.length]);
+});
+$('#themeBtn').addEventListener('click', () => {
+  const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('antp-theme', r.dataset.theme); } catch (e) {}
+  refreshColors(); onShown(current); drawPredictor(); drawSim();
+});
+try { const t = localStorage.getItem('antp-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+refreshColors();
+$$('[data-copy]').forEach(b => b.addEventListener('click', () => { const t = b.parentElement.querySelector('code').textContent; navigator.clipboard && navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); }).catch(() => {}); }));
+
+/* =================================================================
+   OVERVIEW: live traffic canvases
+   ================================================================= */
+const ov = { human: [], agent: [], st: { mode: 'idle', left: 40 }, ph: 0 };
+for (let i = 0; i < 140; i++) { ov.human.push(0.6); ov.agent.push({ v: 0.04, c: 'A' }); }
+function ovStep() {
+  ov.ph += 0.06;
+  const last = ov.human[ov.human.length - 1];
+  ov.human.push(clamp(last + (0.62 + 0.1 * Math.sin(ov.ph) - last) * 0.15 + (Math.random() - 0.5) * 0.05, 0.3, 0.9)); ov.human.shift();
+  const s = ov.st; let item;
+  if (s.mode === 'idle') { item = { v: 0.04, c: 'A' }; if (--s.left <= 0) { s.mode = 'burst'; s.left = 6 + (Math.random() * 6 | 0); } }
+  else if (s.mode === 'burst') { item = { v: 0.55 + Math.random() * 0.4, c: 'C' }; if (--s.left <= 0) { s.mode = 'ctx'; s.left = 3; } }
+  else { item = { v: 0.2 + Math.random() * 0.15, c: 'D' }; if (--s.left <= 0) { s.mode = 'idle'; s.left = 30 + (Math.random() * 40 | 0); } }
+  ov.agent.push(item); ov.agent.shift();
+}
+function ovDraw() {
+  const ch = setupCanvas($('#cvHuman')), W = 560, H = 130;
+  ch.clearRect(0, 0, W, H);
+  ch.beginPath(); ch.moveTo(0, H);
+  ov.human.forEach((v, i) => ch.lineTo(i * W / 139, H - v * (H - 16)));
+  ch.lineTo(W, H); ch.closePath(); ch.fillStyle = COL.B + '44'; ch.fill();
+  ch.beginPath(); ov.human.forEach((v, i) => i ? ch.lineTo(i * W / 139, H - v * (H - 16)) : ch.moveTo(0, H - v * (H - 16)));
+  ch.strokeStyle = COL.B; ch.lineWidth = 2.5; ch.stroke();
+  const ca = setupCanvas($('#cvAgent'));
+  ca.clearRect(0, 0, W, H);
+  const bw = W / 140;
+  ov.agent.forEach((it, i) => {
+    const h = it.v * (H - 14);
+    ca.fillStyle = it.c === 'C' ? COL.C : it.c === 'D' ? COL.D : COL.A + '66';
+    ca.fillRect(i * bw + 0.5, H - h, Math.max(1, bw - 1), h);
+  });
+}
+
+/* =================================================================
+   ARCHITECTURE
+   ================================================================= */
+const LAYER = { app: ['Application layer', 'c-D'], trn: ['Transport layer', 'c-B'], ml: ['Transport · ML predictor', 'c-M'], sec: ['Security', 'c-S'], lnk: ['Emulated mobile link', 'c-C'] };
+const COMP = {
+  app: { t: 'Agent app', L: 'app', s: 'Runs the agent loop on the phone or edge box: ask the model, run tool calls, update context, repeat.', in: ['User goal', 'Tool results (CONTROL)', 'Model output'], out: ['Tool calls', 'Context edits', 'History sync'], n: ['Tags every message with its kind (tool_call, context_edit, history…) so classification can be rule-based.', 'Reports inference start and end times to the ML predictor.'], mod: 'agent_sim.py: synthetic trace player' },
+  classifier: { t: 'Traffic classifier', L: 'app', s: 'Labels every message CONTROL, DELTA or BULK. The label becomes 2 bits in byte 0 of the frame.', in: ['Tagged messages from the agent app'], out: ['Class label → scheduler queue'], n: ['Rule-first: tool calls, results and cancel → CONTROL; context mutations → DELTA; history, logs, attachments → BULK.', 'Untagged payloads go to a tiny fallback model (size, keywords, tool references).'], mod: 'classifier.py' },
+  delta: { t: 'Delta engine', L: 'app', s: 'Keeps a versioned copy of the conversation context and sends only the changes.', in: ['Context edits'], out: ['DELTA frames: base → new version + op'], n: ['Ops: APPEND turn, REPLACE span, DROP range, INTENT vector.', 'The receiver applies a delta only on an exact base match; a mismatch triggers RESYNC (CONTROL) and a SNAPSHOT.', 'A rolling hash of the context detects silent divergence.'], mod: 'delta.py' },
+  compressor: { t: 'Semantic compressor', L: 'app', s: 'In degraded mode, replaces DELTA text with a 384-byte intent vector.', in: ['DELTA text', 'Degraded-mode flag from the predictor'], out: ['INTENT frames (384 × int8)'], n: ['Lightweight sentence encoder (MiniLM-class, 384 dimensions) and int8 quantization.', 'Hysteresis on the flag avoids flapping.', 'Exact tokens are backfilled later as BULK. CONTROL is never compressed.'], mod: 'semantic.py' },
+  scheduler: { t: 'Priority scheduler + HMAC', L: 'trn', s: 'Three queues served CONTROL > DELTA > BULK. Builds each frame and appends a 16-byte HMAC tag.', in: ['Classified messages', 'PAUSE hints from the predictor'], out: ['Tagged frames to the UDP socket'], n: ['Strict priority with a small BULK token-bucket share as a starvation guard.', 'BULK admission is paused inside forecast burst windows.', 'Per-class recovery: CONTROL fast retransmit, DELTA versioned, BULK none.'], mod: 'scheduler.py, security.py' },
+  udpc: { t: 'UDP socket (client)', L: 'trn', s: 'An asyncio DatagramProtocol sending ANTP frames; payload ≤ 1200 B so frames never fragment.', in: ['Frames from the scheduler'], out: ['Datagrams onto the mobile link', 'RTT, loss and rate samples for the predictor'], n: ['Pacing to the measured delivery rate keeps the modem buffer shallow.', 'The timestamp field turns every ACK into an RTT sample.'], mod: 'transport.py' },
+  predictor: { t: 'ML predictor', L: 'ml', s: 'Forecasts the next tool-call burst and detects degraded links, then acts on the scheduler and the compressor.', in: ['RTT, RTT variance, loss (EWMA), delivered rate', 'Time since the last LLM call, recent inference durations', 'Queue depth per class'], out: ['P(burst within H) → pause BULK', 'Time to next burst → pace DELTA', 'Degraded-mode flag → semantic compression'], n: ['scikit-learn gradient-boosted trees (classifier + regressor), evaluated every 50 ms.', 'Trained on synthetic agent traces, refit periodically with fresh samples.', 'Wrong guesses are cheap: a false alarm only delays BULK briefly; a miss falls back to strict priority.'], mod: 'predictor.py' },
+  link: { t: 'Emulated mobile link', L: 'lnk', s: 'Linux tc netem between client and server adds delay, loss and a rate cap.', in: ['Datagrams'], out: ['Delayed or dropped datagrams'], n: ['Profiles: Good 4G, Degraded, Cell edge, Outage.', 'Every stack under test sees the same profile and trace.'], mod: 'netem profiles (shell scripts)' },
+  udps: { t: 'UDP socket (server)', L: 'trn', s: 'Receives datagrams and hands the raw bytes to verification before anything else.', in: ['Datagrams'], out: ['Raw frames'], n: ['Sends ACK and NACK frames back as CONTROL.'], mod: 'transport.py' },
+  hmac: { t: 'HMAC verify + anti-replay', L: 'sec', s: 'Recomputes the tag and checks the sequence number against a sliding window before any other work.', in: ['Raw frames'], out: ['Authentic, fresh frames'], n: ['Truncated HMAC-SHA256 (16 B), compared in constant time.', '64-wide window per stream: new → slide; seen or too old → drop.', 'Stops priority spoofing: the class bits are inside the tag.'], mod: 'security.py' },
+  dispatcher: { t: 'Frame dispatcher', L: 'trn', s: 'Reassembles verified frames and serves them by class: CONTROL first, BULK last.', in: ['Verified frames'], out: ['Messages to the application handlers'], n: ['Generates selective ACKs and NACKs.', 'Gaps in BULK are never repaired.'], mod: 'dispatcher.py' },
+  decoder: { t: 'Semantic decoder + delta apply', L: 'app', s: 'Applies DELTAs to the server copy of the context and turns intent vectors into usable context.', in: ['DELTA and INTENT frames'], out: ['Updated context for the model'], n: ['Version check; a gap sends a RESYNC request.', 'INTENT: nearest-neighbour match against shared context memory, attached as compact intent until the backfill arrives.'], mod: 'delta.py, semantic.py' },
+  tool: { t: 'Tool executor', L: 'app', s: 'Runs the requested tool and returns the result as a CONTROL frame.', in: ['Tool calls'], out: ['Tool results (CONTROL)'], n: ['Results ride the same priority path back to the client.'], mod: 'tools.py' },
+  llm: { t: 'LLM inference', L: 'app', s: 'The model on an edge or cloud host consumes context and tool results and produces the next actions.', in: ['Context', 'Tool results'], out: ['Next tool calls'], n: ['Its inference time is exactly what the predictor learns to forecast.'], mod: 'external model or stub' }
+};
+const EDGES = [['app', 'classifier'], ['classifier', 'delta'], ['delta', 'compressor'], ['compressor', 'scheduler'], ['scheduler', 'udpc'], ['udpc', 'link'], ['link', 'udps'], ['udps', 'hmac'], ['hmac', 'dispatcher'], ['dispatcher', 'decoder'], ['decoder', 'tool'], ['tool', 'llm'],
+  ['link', 'predictor', 1], ['app', 'predictor', 1], ['predictor', 'compressor', 1], ['predictor', 'scheduler', 1]];
+const TRACES = {
+  tool: [
+    ['app', 'The model finished thinking. The agent app emits a tool call: search_trains(from="Gebze", to="Ankara").'],
+    ['classifier', 'Kind = tool_call → class CONTROL (rule 1). Byte 0 gets class bits 00.'],
+    ['scheduler', 'Served first from the CONTROL queue. The predictor had already paused BULK, so the modem buffer is empty. Frame built, 16-byte HMAC tag appended.'],
+    ['udpc', 'One datagram leaves at once: 18 B header + payload + 16 B tag.'],
+    ['link', 'Crosses the degraded link: 75 ms one way, 2 % loss. If it is lost, a NACK triggers a fast retransmit of this frame only.'],
+    ['udps', 'Arrives at the server socket.'],
+    ['hmac', 'Tag verified in constant time; sequence number is fresh → accepted.'],
+    ['dispatcher', 'CONTROL is dispatched ahead of anything else waiting.'],
+    ['tool', 'The tool runs. Its result returns to the client as a CONTROL frame, with the same priority.'],
+    ['llm', 'The model continues with the result. A new inference period starts, and the predictor starts its clock.']
+  ],
+  delta: [
+    ['app', 'The user adds an instruction: the conversation context changed.'],
+    ['classifier', 'Context mutation → class DELTA (rule 2).'],
+    ['delta', 'Delta engine: base v42 → v43, op APPEND. Only the new turn is sent, not the history.'],
+    ['compressor', 'The predictor flagged the link as degraded, so the text becomes a 384-byte int8 intent vector (op INTENT).'],
+    ['scheduler', 'DELTA queue: served after CONTROL, before BULK.'],
+    ['udpc', 'Sent as one small frame instead of several text frames.'],
+    ['link', 'Crosses the degraded link.'],
+    ['udps', 'Arrives at the server.'],
+    ['hmac', 'Authentic and fresh → accepted.'],
+    ['dispatcher', 'Handed to the delta handler.'],
+    ['decoder', 'Base matches v42 → apply. The intent vector is matched against shared context memory; the exact text will be backfilled later as BULK.'],
+    ['llm', 'The model sees context v43 and keeps working.']
+  ],
+  predict: [
+    ['link', 'Every ACK yields RTT, loss and delivered-rate samples.'],
+    ['udpc', 'The client transport folds them into smoothed features (EWMA).'],
+    ['app', 'The agent app reports that inference started 1.2 s ago; recent inferences took 1.1 to 1.9 s.'],
+    ['predictor', 'Every 50 ms the model outputs P(burst within H). Right now P = 0.82, above θ = 0.5.'],
+    ['scheduler', 'PAUSE BULK until the forecast burst plus a guard. The modem buffer drains, so the burst will find an empty lane.'],
+    ['compressor', 'Loss 2 % and rate 2 Mbit/s → degraded-mode flag on → DELTAs go out as intent vectors.']
+  ]
+};
+const comps = Object.fromEntries($$('.comp').map(c => [c.dataset.id, c]));
+function showDetail(id) {
+  const c = COMP[id]; const [ln, lc] = LAYER[c.L];
+  $$('.comp').forEach(e => e.classList.toggle('sel', e.dataset.id === id));
+  $('#detail').innerHTML = `<span class="cls-pill ${lc} layer-tag">${ln}</span><h3>${c.t}</h3><p class="sum">${c.s}</p>
+    <h4>Inputs</h4><ul>${c.in.map(x => `<li>${x}</li>`).join('')}</ul>
+    <h4>Outputs</h4><ul>${c.out.map(x => `<li>${x}</li>`).join('')}</ul>
+    <h4>Design notes</h4><ul>${c.n.map(x => `<li>${x}</li>`).join('')}</ul>
+    <h4>Prototype module</h4><p class="mono" style="color:var(--amber-t);font-size:14px">${c.mod}</p>`;
+}
+Object.values(comps).forEach(c => c.addEventListener('click', () => showDetail(c.dataset.id)));
+function rectOf(el, base) { const r = el.getBoundingClientRect(); return { l: r.left - base.left, t: r.top - base.top, r: r.right - base.left, b: r.bottom - base.top, cx: (r.left + r.right) / 2 - base.left, cy: (r.top + r.bottom) / 2 - base.top }; }
+function drawArch() {
+  const wrap = $('#archWrap'), svg = $('#archSvg'); const base = wrap.getBoundingClientRect();
+  if (!base.width) return;
+  svg.setAttribute('viewBox', `0 0 ${base.width} ${base.height}`);
+  let s = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${COL.mute}"/></marker>
+  <marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${COL.A}"/></marker></defs>`;
+  for (const [a, b, ml] of EDGES) {
+    const A = rectOf(comps[a], base), B = rectOf(comps[b], base);
+    let x1, y1, x2, y2;
+    const sameCol = Math.min(A.r, B.r) - Math.max(A.l, B.l) > 20;
+    if (sameCol) { const x = (Math.max(A.l, B.l) + Math.min(A.r, B.r)) / 2; x1 = x2 = x; if (A.cy < B.cy) { y1 = A.b + 2; y2 = B.t - 3; } else { y1 = A.t - 2; y2 = B.b + 3; } }
+    else {
+      if (A.cx < B.cx) { x1 = A.r + 2; x2 = B.l - 3; } else { x1 = A.l - 2; x2 = B.r + 3; }
+      y1 = clamp(B.cy, A.t + 14, A.b - 14); y2 = clamp(y1, B.t + 14, B.b - 14);
+    }
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ml ? COL.A : COL.mute}" stroke-width="${ml ? 2 : 2.2}" ${ml ? 'stroke-dasharray="6 5"' : ''} marker-end="url(#${ml ? 'ahm' : 'ah'})"/>`;
+  }
+  svg.innerHTML = s;
+  if (trace.i >= 0) placeDot(TRACES[trace.key][trace.i][0], false);
+}
+window.addEventListener('resize', () => { if (current === 'architecture') drawArch(); });
+const trace = { key: 'tool', i: -1, auto: false };
+function placeDot(id, anim = true) {
+  const base = $('#archWrap').getBoundingClientRect(); const R = rectOf(comps[id], base); const dot = $('#traceDot');
+  if (!anim) dot.style.transition = 'none';
+  dot.style.transform = `translate(${R.r - 18}px, ${R.t - 6}px)`; dot.style.opacity = 1;
+  if (!anim) requestAnimationFrame(() => dot.style.transition = '');
+}
+function traceGo(i) {
+  const steps = TRACES[trace.key];
+  if (i < 0 || i >= steps.length) return;
+  trace.i = i;
+  const [id, txt] = steps[i];
+  const path = new Set(steps.map(s => s[0]));
+  $$('.comp').forEach(c => { c.classList.toggle('lit', c.dataset.id === id); c.classList.toggle('dim', !path.has(c.dataset.id)); });
+  placeDot(id, true);
+  const cap = $('#traceCap'); cap.classList.add('on'); cap.innerHTML = `<span class="n">STEP ${i + 1}/${steps.length} · ${COMP[id].t.toUpperCase()}</span>${txt}`;
+  showDetail(id);
+}
+function traceReset() { trace.i = -1; trace.auto = false; $('#trAuto').textContent = 'Auto-play'; $$('.comp').forEach(c => c.classList.remove('lit', 'dim')); $('#traceDot').style.opacity = 0; $('#traceCap').classList.remove('on'); }
+$$('#traceSeg button').forEach(b => b.addEventListener('click', () => { $$('#traceSeg button').forEach(x => x.classList.toggle('on', x === b)); trace.key = b.dataset.trace; traceReset(); traceGo(0); }));
+$('#trNext').addEventListener('click', () => traceGo(trace.i + 1));
+$('#trPrev').addEventListener('click', () => traceGo(trace.i - 1));
+$('#trReset').addEventListener('click', traceReset);
+$('#trAuto').addEventListener('click', async () => {
+  if (trace.auto) { trace.auto = false; $('#trAuto').textContent = 'Auto-play'; return; }
+  trace.auto = true; $('#trAuto').textContent = 'Stop';
+  if (trace.i >= TRACES[trace.key].length - 1) trace.i = -1;
+  while (trace.auto && trace.i < TRACES[trace.key].length - 1) { traceGo(trace.i + 1); await sleep(2200); }
+  trace.auto = false; $('#trAuto').textContent = 'Auto-play';
+});
+showDetail('predictor');
+
+/* =================================================================
+   APPLICATION: classifier
+   ================================================================= */
+const EVENTS = [
+  { t: 'tool_call  search_trains(from="Gebze", to="Ankara", dep="09:40")', c: 'C', why: 'rule 1 · kind = tool_call' },
+  { t: 'context  + user turn: "Window seat, please"', c: 'D', why: 'rule 2 · context mutation' },
+  { t: 'sync  conversation history, turns 1–40 (38 KB)', c: 'B', why: 'rule 3 · history sync' },
+  { t: 'tool_result  {"trains":[{"id":"YHT-81","dep":"09:40"}]}', c: 'C', why: 'rule 1 · kind = tool_result' },
+  { t: 'context  REPLACE span 812–860 (updated plan)', c: 'D', why: 'rule 2 · context mutation' },
+  { t: 'log  debug trace batch (12 KB)', c: 'B', why: 'rule 3 · logs' },
+  { t: 'control  cancel(task=7)', c: 'C', why: 'rule 1 · agent control' },
+  { t: 'untagged  thumbnail.png (48 KB)', c: 'B', why: 'fallback model · large binary, no tool reference' },
+  { t: 'untagged  confirm_booking(id="YHT-81")', c: 'C', why: 'fallback model · call syntax, tool reference' }
+];
+let evI = 0;
+function clsIncoming() { $('#clsIncoming').innerHTML = evI < EVENTS.length ? `<span class="mute">next ›</span> ${esc(EVENTS[evI].t)}` : '<span class="mute">stream finished. Reset to replay.</span>'; }
+function esc(s) { return s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
+function dropEv(t, c, why) { const d = document.createElement('div'); d.className = 'ev'; d.innerHTML = `${esc(t)}<span class="why">${esc(why)}</span>`; $('#bk' + c).appendChild(d); }
+$('#clsNext').addEventListener('click', () => { if (evI >= EVENTS.length) return; const e = EVENTS[evI++]; dropEv(e.t, e.c, e.why); clsIncoming(); });
+$('#clsAll').addEventListener('click', async () => { while (evI < EVENTS.length) { $('#clsNext').click(); await sleep(260); } });
+$('#clsReset').addEventListener('click', () => { evI = 0; $$('.bucket .ev').forEach(e => e.remove()); clsIncoming(); });
+function heuristic(s) {
+  if (/^\s*\w+\s*\(.*\)\s*$/.test(s) || /\b(tool|cancel|ack|confirm|call)\b/i.test(s)) return ['C', 'fallback · call syntax or control keyword'];
+  if (s.length > 400 || /(history|log|attachment|backup|archive|\.png|\.jpe?g|\.pdf|\bkb\b|\bmb\b)/i.test(s)) return ['B', 'fallback · large or archival content'];
+  return ['D', 'fallback · short text that changes the context'];
+}
+$('#clsTry').addEventListener('click', () => { const s = $('#clsInput').value.trim(); if (!s) return; const [c, why] = heuristic(s); dropEv('custom  ' + s, c, why); });
+$('#clsInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#clsTry').click(); });
+clsIncoming();
+
+/* =================================================================
+   APPLICATION: delta engine
+   ================================================================= */
+const USER_LINES = ['Make it a window seat.', 'Actually, leave after 10:00.', 'Add a return trip on Friday.', 'Keep it under 600 TL.', 'Email me the tickets.'];
+const TOOL_LINES = ['search_trains → 3 results', 'seat_map → window 14A free', 'price_check → 540 TL', 'book → PNR X7K2Q'];
+let D;
+function dReset() {
+  const base = [{ w: 'user', x: 'Find me a train from Gebze to Ankara tomorrow.' }, { w: 'agent', x: 'Searching trains…' }, { w: 'tool', x: 'search_trains → 4 results' }];
+  D = { c: { v: 41, turns: base.map(t => ({ ...t })) }, s: { v: 41, turns: base.map(t => ({ ...t })) }, u: 0, t: 0 };
+  $('#dLog').innerHTML = ''; $('#dTrack').innerHTML = ''; dRender();
+}
+function dRender(newC, newS) {
+  const r = (turns, hi) => turns.slice(-6).map((t, i, a) => `<div class="turn ${hi && i === a.length - 1 ? 'new' : ''}"><span class="who">${t.w}</span>${esc(t.x)}</div>`).join('');
+  $('#cTurns').innerHTML = r(D.c.turns, newC); $('#sTurns').innerHTML = r(D.s.turns, newS);
+  $('#cVer').textContent = 'v' + D.c.v; $('#sVer').textContent = 'v' + D.s.v;
+}
+function dLog(cls, txt) { const d = document.createElement('div'); d.className = cls; d.textContent = txt; $('#dLog').prepend(d); }
+function flash(el, cls) { el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900); }
+async function sendPkt(label, pillCls, lost, dir = 1) {
+  const tr = $('#dTrack'); const p = document.createElement('span'); p.className = 'pkt cls-pill ' + pillCls; p.textContent = label; tr.appendChild(p);
+  const W = tr.clientWidth - p.offsetWidth - 16;
+  p.style.left = (dir > 0 ? 8 : W + 8) + 'px';
+  await sleep(30); p.style.left = (dir > 0 ? (lost ? W * 0.5 : W + 8) : 8) + 'px';
+  await sleep(900);
+  if (lost) { p.textContent = '✕ lost'; p.style.opacity = 0.5; await sleep(500); }
+  p.style.opacity = 0; setTimeout(() => p.remove(), 400);
+}
+let dBusy = false;
+async function dOp(op, apply) {
+  if (dBusy) return; dBusy = true;
+  const base = D.c.v; apply(D.c.turns); D.c.v++; const nv = D.c.v; dRender(true, false);
+  const lose = $('#dLose').checked; $('#dLose').checked = false;
+  const label = `Δ ${base}→${nv} ${op}`;
+  await sendPkt(label, 'c-D', lose);
+  if (lose) { dLog('lX', `${label}  lost on the link`); dBusy = false; return; }
+  if (D.s.v === base) {
+    apply(D.s.turns); D.s.v = nv; dRender(false, true); flash($('#sVer'), 'flash');
+    dLog('lD', `${label}  base matches v${base} → applied`);
+  } else {
+    flash($('#sVer'), 'err');
+    dLog('lD', `${label}  base v${base} ≠ server v${D.s.v} → rejected`);
+    await sendPkt(`RESYNC have=v${D.s.v}`, 'c-C', false, -1);
+    dLog('lC', `RESYNC (CONTROL)  server has v${D.s.v}, asks for a snapshot`);
+    await sendPkt(`SNAPSHOT v${D.c.v}`, 'c-C', false, 1);
+    D.s.turns = D.c.turns.map(t => ({ ...t })); D.s.v = D.c.v; dRender(false, true); flash($('#sVer'), 'flash');
+    dLog('lC', `SNAPSHOT v${D.c.v}  ${D.c.turns.length} turns → server back in sync`);
+  }
+  dBusy = false;
+}
+$('#dAppendU').addEventListener('click', () => { const x = USER_LINES[D.u++ % USER_LINES.length]; dOp('APPEND', t => t.push({ w: 'user', x })); });
+$('#dAppendT').addEventListener('click', () => { const x = TOOL_LINES[D.t++ % TOOL_LINES.length]; dOp('APPEND', t => t.push({ w: 'tool', x })); });
+$('#dEdit').addEventListener('click', () => dOp('REPLACE', t => { const l = t[t.length - 1]; t[t.length - 1] = { ...l, x: l.x.replace(/ \(edited\)$/, '') + ' (edited)' }; }));
+$('#dDrop').addEventListener('click', () => dOp('DROP', t => { if (t.length > 1) t.shift(); }));
+$('#dReset').addEventListener('click', dReset);
+dReset();
+
+/* =================================================================
+   APPLICATION: semantic compressor (illustrative hashed embedding)
+   ================================================================= */
+function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; }
+const STOP = new Set('a an the to of and or in on at for is it be me my i you we please make sure that this with from'.split(' '));
+function embed(text) {
+  const v = new Float32Array(384);
+  const words = (text.toLowerCase().match(/[a-zçğıöşü0-9:]+/g) || []).filter(w => !STOP.has(w));
+  for (const w of words) {
+    const h = fnv(w); v[h % 384] += (h & 0x10000) ? 1 : -1;
+    const g = '#' + w + '#'; for (let i = 0; i < g.length - 2; i++) { const t = fnv(g.substr(i, 3)); v[t % 384] += ((t & 0x10000) ? 1 : -1) * 0.3; }
+  }
+  let n = 0; for (const x of v) n += x * x; n = Math.sqrt(n) || 1; for (let i = 0; i < 384; i++) v[i] /= n;
+  return v;
+}
+function cos(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+const MEMORY = ['User wants a train from Gebze to Ankara tomorrow morning', 'Preferred seat: window, quiet carriage', 'Budget limit is 600 TL per ticket', 'Previous booking was cancelled because of a delay', 'Calendar: meeting in Ankara at 13:00'];
+const MEMV = MEMORY.map(embed);
+function renderSemantic() {
+  const text = $('#semText').value; const bytes = enc.encode(text).length; const tokens = Math.max(1, Math.round(bytes / 4));
+  const nFrames = Math.max(1, Math.ceil(bytes / 1200)); const raw = bytes + 34 * nFrames + 28 * nFrames; const intent = 384 + 34 + 28;
+  const max = Math.max(raw, intent);
+  const degraded = $('#semDegraded').checked;
+  $('#semBars').innerHTML = `
+    <div class="bar"><span>Raw text DELTA</span><div class="tr"><div class="fl" style="width:${raw / max * 100}%;background:var(--slate)"></div></div><span class="v">${raw} B</span></div>
+    <div class="bar"><span>Intent vector</span><div class="tr"><div class="fl" style="width:${intent / max * 100}%;background:var(--teal)"></div></div><span class="v">${intent} B</span></div>
+    <p class="mono mute" style="font-size:13px">${bytes} B of UTF-8 ≈ ${tokens} tokens · ${nFrames} text frame${nFrames > 1 ? 's' : ''} · sizes include 34 B ANTP + 28 B UDP/IP per frame</p>`;
+  const sb = $('#semSend');
+  if (degraded) { sb.style.cssText = 'background:var(--t-teal);border:1px solid var(--teal)'; sb.innerHTML = `<b>Degraded link → send INTENT</b> (op 0x06, flag “compressed”). ${raw > intent ? `Saves ${raw - intent} B now` : 'Not smaller for this short text, so the sender would keep the text'}; the exact text is backfilled as BULK when the link recovers.`; }
+  else { sb.style.cssText = 'background:var(--bg2);border:1px solid var(--line)'; sb.innerHTML = `<b>Good link → send the text as a normal DELTA.</b> No loss of meaning; compression is only worth it when bandwidth is scarce.`; }
+  const v = embed(text); let mx = 0; for (const x of v) mx = Math.max(mx, Math.abs(x)); mx = mx || 1;
+  let h = ''; for (let i = 0; i < 384; i++) { const q = Math.round(v[i] / mx * 127); const a = Math.abs(q) / 127; h += `<i title="dim ${i}: ${q}" style="background:${q >= 0 ? 'rgba(47,179,154,' : 'rgba(242,169,59,'}${(0.08 + a * 0.92).toFixed(2)})"></i>`; }
+  $('#semHeat').innerHTML = h;
+  const sims = MEMV.map((m, i) => [MEMORY[i], cos(v, m)]).sort((a, b) => b[1] - a[1]);
+  $('#semNN').innerHTML = sims.map(([t, s], i) => `<div><span class="sb" style="width:${clamp(s, 0, 1) * 100}%"></span><span>${i === 0 ? '<b>' + esc(t) + '</b>' : esc(t)}</span><span class="mono" style="text-align:right">${s.toFixed(2)}</span></div>`).join('');
+}
+$('#semText').addEventListener('input', renderSemantic);
+$('#semDegraded').addEventListener('change', renderSemantic);
+
+/* =================================================================
+   APPLICATION: server pipeline
+   ================================================================= */
+let pipeKind = 'ok';
+$$('#pipeKind button').forEach(b => b.addEventListener('click', () => { $$('#pipeKind button').forEach(x => x.classList.toggle('on', x === b)); pipeKind = b.dataset.k; }));
+$('#pipeRun').addEventListener('click', async () => {
+  const steps = $$('#pipe5 .pstep'); steps.forEach(s => s.classList.remove('lit'));
+  const msgs = {
+    ok: ['Datagram received (tool call, 152 B).', 'Tag valid, seq 1043 fresh → pass.', 'CONTROL → dispatched immediately, ahead of 3 BULK frames waiting.', 'CONTROL needs no delta apply; passed straight to the tool.', 'Tool runs; its result goes back as a CONTROL frame. ✓'],
+    forged: ['Datagram received, claims class CONTROL.', 'Tag mismatch → dropped here. Cost: one HMAC. The scheduler never sees it. ✕'],
+    gap: ['Datagram received (DELTA 43→44).', 'Tag valid, seq fresh → pass.', 'DELTA → dispatched after CONTROL.', 'Server is at v42, base 43 ≠ 42 → RESYNC request sent as CONTROL; snapshot v44 arrives and is applied. ↻', 'Model continues with context v44. ✓']
+  }[pipeKind];
+  for (let i = 0; i < msgs.length; i++) { steps.forEach((s, j) => s.classList.toggle('lit', j === i)); $('#pipeMsg').innerHTML = `<span class="mono" style="color:var(--amber-t)">STEP ${i + 1}</span> · ${msgs[i]}`; await sleep(1300); }
+});
+
+/* =================================================================
+   TRANSPORT: frame builder
+   ================================================================= */
+const FIELDS = [
+  { n: 'Ver · Class · Flags', o: 0, l: 1, d: '4-bit version, 2-bit class, 2-bit flags. Meaning is readable from one byte.' },
+  { n: 'Op code', o: 1, l: 1, d: 'DATA, ACK, NACK, RESYNC, SNAPSHOT, INTENT, PING.' },
+  { n: 'Stream ID', o: 2, l: 2, d: 'Multiplexes agent tasks over one association.' },
+  { n: 'Sequence', o: 4, l: 4, d: 'Per-stream counter: ACKs, loss detection, replay window.' },
+  { n: 'Context version', o: 8, l: 4, d: 'Ties DELTA frames to the delta engine (base/new version).' },
+  { n: 'Timestamp', o: 12, l: 4, d: 'Sender ms clock (low 32 bits): RTT samples for the predictor.' },
+  { n: 'Payload length', o: 16, l: 2, d: 'Payload bytes, ≤ 1200 so frames never fragment.' },
+  { n: 'Payload', o: 18, l: 0, d: 'Message body: JSON / protobuf / int8 intent vector.' },
+  { n: 'HMAC tag', o: 0, l: 16, d: 'HMAC-SHA256(session key, header ‖ payload), first 16 bytes.' }
+];
+let lastBuilt = null;
+function renderFrame() {
+  const f = { cls: $('#fCls').value, op: $('#fOp').value, stream: +$('#fStream').value || 0, seq: +$('#fSeq').value || 0, ver: +$('#fVer').value || 0, ack: $('#fAck').checked, comp: $('#fComp').checked, payload: $('#fPay').value, ts: Date.now() % 4294967296 };
+  const bytes = encodeFrame(f, $('#fKey').value); lastBuilt = bytes;
+  const plen = bytes.length - 34;
+  const fields = FIELDS.map(x => ({ ...x }));
+  fields[7].l = plen; fields[8].o = 18 + plen;
+  const owner = new Array(bytes.length);
+  fields.forEach((x, i) => { for (let k = 0; k < x.l; k++) owner[x.o + k] = i; });
+  $('#fHex').innerHTML = [...bytes].map((b, i) => `<span class="hx-${owner[i]}" data-f="${owner[i]}">${hex2(b)}</span>`).join('');
+  $('#fSize').textContent = `${bytes.length} B = 18 header + ${plen} payload + 16 tag`;
+  const b0 = bytes[0]; const bits = b0.toString(2).padStart(8, '0');
+  const d = decodeFrame(bytes);
+  const val = [
+    `<div class="bitbox">${[...bits].map((c, i) => `<i style="background:${i < 4 ? 'var(--t-slate)' : i < 6 ? 'var(--t-coral)' : 'var(--t-amber)'}">${c}</i>`).join('')}</div><span class="mono" style="font-size:12px">v${d.ver} · ${d.cls} · ${d.ack ? 'ACK-req' : '–'} ${d.comp ? '· compressed' : ''}</span>`,
+    `${d.op} (0x${hex2(bytes[1])})`, d.stream, d.seq, 'v' + d.cver, d.ts + ' ms', d.len + ' B', plen ? esc(new TextDecoder().decode(bytes.slice(18, 18 + Math.min(plen, 60)))) + (plen > 60 ? '…' : '') : '(empty)',
+    [...bytes.slice(-16)].map(hex2).join('')
+  ];
+  $('#fTable').innerHTML = `<tr><th>Field</th><th>Bytes</th><th>Value</th><th>Purpose</th></tr>` + fields.map((x, i) => `<tr data-f="${i}"><td><b>${x.n}</b></td><td class="m">${x.l}</td><td class="m" style="white-space:normal;word-break:break-all">${val[i]}</td><td class="mute">${x.d}</td></tr>`).join('');
+  const hot = i => { $$('#fHex span').forEach(s => s.classList.toggle('hot', s.dataset.f == i)); $$('#fTable tr').forEach(r => r.classList.toggle('hot', r.dataset.f == i)); };
+  $$('#fTable tr[data-f]').forEach(r => { r.addEventListener('mouseenter', () => hot(r.dataset.f)); r.addEventListener('mouseleave', () => hot(-1)); });
+  $$('#fHex span').forEach(s => { s.addEventListener('mouseenter', () => hot(s.dataset.f)); s.addEventListener('mouseleave', () => hot(-1)); });
+}
+['fCls', 'fOp', 'fStream', 'fSeq', 'fVer', 'fAck', 'fComp', 'fPay', 'fKey'].forEach(id => $('#' + id).addEventListener('input', renderFrame));
+
+/* =================================================================
+   TRANSPORT: scheduler mini demo
+   ================================================================= */
+const SCH = { mode: 'prio', q: [], out: [], n: 0 };
+function schRender() {
+  const lanes = $('#schLanes');
+  if (SCH.mode === 'prio') {
+    lanes.innerHTML = ['C', 'D', 'B'].map(c => `<div class="lane"><span class="lk" style="color:var(--${c === 'C' ? 'coral' : c === 'D' ? 'teal' : 'slate'}-t)">${{ C: 'CONTROL', D: 'DELTA', B: 'BULK' }[c]}</span><div class="slots">${SCH.q.filter(x => x.c === c).map(x => `<span class="slot s-${c}">${x.id}</span>`).join('')}</div></div>`).join('');
+  } else {
+    lanes.innerHTML = `<div class="lane"><span class="lk">ONE QUEUE</span><div class="slots">${SCH.q.map(x => `<span class="slot s-${x.c}">${x.id}</span>`).join('')}</div></div>`;
+  }
+  $('#schOut').innerHTML = SCH.out.map((x, i) => `<span class="slot s-${x.c}" title="#${i + 1}">${x.id}</span>`).join('') || '<span class="mute" style="font-size:14px">nothing sent yet</span>';
+}
+function schAdd(c) { SCH.q.push({ c, id: c + (++SCH.n) }); schRender(); }
+function schStep() {
+  if (!SCH.q.length) { $('#schWhy').textContent = 'Queues are empty.'; return false; }
+  let idx = 0;
+  if (SCH.mode === 'prio') { for (const c of ['C', 'D', 'B']) { const k = SCH.q.findIndex(x => x.c === c); if (k >= 0) { idx = k; break; } } }
+  const f = SCH.q.splice(idx, 1)[0]; SCH.out.push(f);
+  const waiting = SCH.q.filter(x => x.c === 'C').length;
+  $('#schWhy').innerHTML = SCH.mode === 'prio'
+    ? `Sent <b>${f.id}</b>: highest non-empty class is ${{ C: 'CONTROL', D: 'DELTA', B: 'BULK' }[f.c]}.`
+    : `Sent <b>${f.id}</b>: first in line.${waiting ? ` <span class="bad">${waiting} CONTROL frame${waiting > 1 ? 's' : ''} still stuck behind it.</span>` : ''}`;
+  schRender(); return true;
+}
+$$('[data-add]').forEach(b => b.addEventListener('click', () => schAdd(b.dataset.add)));
+$('#schStep').addEventListener('click', schStep);
+$('#schDrain').addEventListener('click', async () => { while (schStep()) await sleep(280); });
+$('#schReset').addEventListener('click', () => { SCH.q = []; SCH.out = []; SCH.n = 0; $('#schWhy').textContent = ''; schRender(); });
+$('#schScenario').addEventListener('click', () => { SCH.q = []; SCH.out = []; SCH.n = 0; ['B', 'B', 'B', 'B', 'D', 'C', 'B', 'C', 'D', 'C'].forEach(schAdd); $('#schWhy').textContent = 'A history upload is queued, then the model finishes and tool calls arrive behind it.'; });
+$$('#schMode button').forEach(b => b.addEventListener('click', () => { $$('#schMode button').forEach(x => x.classList.toggle('on', x === b)); SCH.mode = b.dataset.m; schRender(); }));
+schRender();
+
+/* =================================================================
+   TRANSPORT: predictor visualisation
+   ================================================================= */
+const PRIOR = [1100, 1300, 1500, 1700, 1900, 1400, 1600, 1250, 1800, 2100, 1350, 1550];
+let prSeed = 11;
+function hazardFrom(hist, e, H) { let alive = 0, hit = 0; for (const d of hist) if (d > e) { alive++; if (d <= e + H) hit++; } return alive ? hit / alive : 1; }
+function drawPredictor() {
+  const cv = $('#prCanvas'); if (!cv.offsetParent) return;
+  const ctx = setupCanvas(cv), W = 1240, Hh = 330;
+  const theta = +$('#prTh').value, H = +$('#prH').value, LEAD = 128;
+  $('#prThV').textContent = theta.toFixed(2); $('#prHV').textContent = H;
+  const r = mulberry32(prSeed); const T = 20000; const evs = []; let t = 300; const hist = [...PRIOR];
+  while (t < T) { const d = Math.max(400, 1500 * Math.exp(0.35 * gauss(r))); evs.push({ s: t, e: t + d, hist: hist.slice(-40) }); hist.push(d); t += d + 260; }
+  const X = v => 50 + v / T * (W - 70), Y = p => 40 + (1 - p) * 220;
+  ctx.clearRect(0, 0, W, Hh);
+  ctx.font = '12px JetBrains Mono, monospace';
+  // axes
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 1;
+  for (let p = 0; p <= 1.001; p += 0.25) { ctx.beginPath(); ctx.moveTo(50, Y(p)); ctx.lineTo(W - 20, Y(p)); ctx.stroke(); ctx.fillStyle = COL.faint; ctx.fillText(p.toFixed(2), 8, Y(p) + 4); }
+  for (let s = 0; s <= 20; s += 2) { ctx.fillStyle = COL.faint; ctx.fillText(s + ' s', X(s * 1000) - 8, 318); }
+  let caught = 0, missed = 0, pausedMs = 0, waste = 0, inferMs = 0;
+  const pts = []; const pause = [];
+  for (const ev of evs) {
+    ctx.fillStyle = COL.A + '1f'; ctx.fillRect(X(ev.s), 40, X(Math.min(ev.e, T)) - X(ev.s), 220);
+    let run = 0, ok = false;
+    for (let tt = ev.s; tt < Math.min(ev.e, T); tt += 10) {
+      const P = hazardFrom(ev.hist, tt - ev.s, H); pts.push([tt, P]);
+      const on = P > theta; pause.push([tt, on]); inferMs += 10;
+      if (on) { pausedMs += 10; run += 10; if (ev.e - tt > LEAD + 60) waste += 10; } else run = 0;
+    }
+    if (ev.e <= T) { ok = run >= LEAD; ok ? caught++ : missed++; ev.ok = ok; }
+    pts.push([ev.e, NaN]);
+  }
+  // pause strip
+  for (const [tt, on] of pause) if (on) { ctx.fillStyle = COL.B; ctx.fillRect(X(tt), 270, X(tt + 10) - X(tt) + 0.5, 14); }
+  ctx.fillStyle = COL.faint; ctx.fillText('BULK paused', 50, 298);
+  // theta
+  ctx.setLineDash([7, 6]); ctx.strokeStyle = COL.Ct; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(50, Y(theta)); ctx.lineTo(W - 20, Y(theta)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = COL.Ct; ctx.fillText('θ', W - 16, Y(theta) + 4);
+  // P curve
+  ctx.strokeStyle = COL.A; ctx.lineWidth = 2.5; ctx.beginPath(); let pen = false;
+  for (const [tt, P] of pts) { if (isNaN(P)) { pen = false; continue; } pen ? ctx.lineTo(X(tt), Y(P)) : ctx.moveTo(X(tt), Y(P)); pen = true; }
+  ctx.stroke();
+  // bursts
+  for (const ev of evs) { if (ev.e > T) continue; const x = X(ev.e); ctx.fillStyle = ev.ok ? COL.D : COL.C; ctx.beginPath(); ctx.moveTo(x, 34); ctx.lineTo(x - 7, 20); ctx.lineTo(x + 7, 20); ctx.closePath(); ctx.fill(); ctx.fillRect(x - 1, 34, 2, 226); }
+  ctx.fillStyle = COL.mute; ctx.fillText('▲ tool-call burst (green = caught, orange = missed)   shaded = inference   line = P(burst within H)', 50, 14);
+  $('#prCaught').innerHTML = `<span class="ok">${caught}</span>`; $('#prMissed').innerHTML = `<span class="${missed ? 'bad' : ''}">${missed}</span>`;
+  $('#prPaused').textContent = Math.round(pausedMs / inferMs * 100) + '%'; $('#prWaste').textContent = Math.round(waste / inferMs * 100) + '%';
+}
+$('#prTh').addEventListener('input', drawPredictor); $('#prH').addEventListener('input', drawPredictor);
+$('#prNew').addEventListener('click', () => { prSeed = (prSeed * 7 + 13) % 100000; drawPredictor(); });
+
+/* =================================================================
+   SECURITY lab
+   ================================================================= */
+const SEC_KEY = 'demo-session-key';
+const SEC = { nextSeq: 1001, last: null, top: -1, seen: new Set(), acc: 0, rej: 0, flash: null };
+function secBuild(seq, key = SEC_KEY, cls = $('#sCls').value) { return encodeFrame({ cls, op: 'DATA', stream: 7, seq, ver: 42, ack: true, comp: false, payload: $('#sPay').value, ts: Date.now() % 4294967296 }, key); }
+function secReceive(bytes, label) {
+  const d = decodeFrame(bytes);
+  const expect = hmacSha256(enc.encode(SEC_KEY), d.body).slice(0, 16);
+  let ok = true, why = '';
+  if (!ctEqual(expect, d.tag)) { ok = false; why = 'bad HMAC tag → dropped before the scheduler'; }
+  else if (d.seq > SEC.top) { const shift = SEC.top < 0 ? 0 : d.seq - SEC.top; SEC.top = d.seq; for (const s of [...SEC.seen]) if (s <= SEC.top - 64) SEC.seen.delete(s); SEC.seen.add(d.seq); why = shift > 1 ? `new, window slides by ${shift}` : 'new → accept, window slides'; }
+  else if (d.seq <= SEC.top - 64) { ok = false; why = 'older than the window → reject'; }
+  else if (SEC.seen.has(d.seq)) { ok = false; why = 'already seen → replay rejected'; }
+  else { SEC.seen.add(d.seq); why = 'inside window, not seen yet → accept once'; }
+  ok ? SEC.acc++ : SEC.rej++;
+  SEC.flash = { seq: d.seq, ok };
+  const line = document.createElement('div'); line.className = ok ? 'a' : 'r';
+  line.innerHTML = `<b>${label}</b> · seq ${d.seq} · ${d.cls}<br><span class="${ok ? 'ok' : 'bad'}">${ok ? 'ACCEPT' : 'REJECT'}</span> <span class="mute">${why}</span>`;
+  $('#sLog').prepend(line); secRender();
+}
+function secRender() {
+  const cells = []; const hi = SEC.top < 0 ? 63 : SEC.top; const lo = hi - 63;
+  for (let s = lo; s <= hi; s++) { let c = SEC.seen.has(s) ? 'on' : ''; if (SEC.flash && SEC.flash.seq === s) c = SEC.flash.ok ? 'flash' : 'rej'; cells.push(`<i class="${c}" title="seq ${s}"></i>`); }
+  $('#sWin').innerHTML = cells.join('');
+  $('#sLo').textContent = SEC.top < 0 ? '–' : 'seq ' + lo; $('#sHi').textContent = SEC.top < 0 ? '–' : 'seq ' + hi;
+  $('#sAcc').textContent = SEC.acc; $('#sRej').textContent = SEC.rej; $('#sTop').textContent = SEC.top < 0 ? '–' : SEC.top;
+  $('#sSeqIn').placeholder = SEC.top < 0 ? '1001' : String(SEC.top - 3);
+}
+$('#sSend').addEventListener('click', () => { const b = secBuild(SEC.nextSeq++); SEC.last = b; secReceive(b, 'fresh frame'); });
+$('#sReplay').addEventListener('click', () => { if (!SEC.last) { $('#sSend').click(); return; } secReceive(SEC.last.slice(), 'replayed copy'); });
+$('#sUpgrade').addEventListener('click', () => { const b = secBuild(SEC.nextSeq++, SEC_KEY, 'BULK'); b[0] = (b[0] & ~0x0C) | (0 << 2); secReceive(b, 'BULK frame with class bits flipped to CONTROL'); });
+$('#sForge').addEventListener('click', () => { const b = secBuild(SEC.nextSeq++, 'attacker-key', 'CONTROL'); secReceive(b, 'CONTROL frame tagged with the wrong key'); });
+$('#sSkip').addEventListener('click', () => { SEC.nextSeq += 5; const b = secBuild(SEC.nextSeq++); SEC.last = b; secReceive(b, 'out-of-order frame'); });
+$('#sSeqSend').addEventListener('click', () => { const v = parseInt($('#sSeqIn').value || $('#sSeqIn').placeholder, 10); if (!(v >= 0)) return; const b = secBuild(v); SEC.last = b; secReceive(b, 'manual seq'); });
+secRender();
+
+/* =================================================================
+   LINK SIMULATOR (toy discrete-event model, 1 ms ticks)
+   ================================================================= */
+const PROFILES = { good: { name: 'Good 4G', rtt: 40, loss: 0.001, mbps: 20 }, degraded: { name: 'Degraded', rtt: 150, loss: 0.02, mbps: 2 }, edge: { name: 'Cell edge', rtt: 300, loss: 0.05, mbps: 0.5 } };
+const STACKS = {
+  http: { name: 'HTTP/1.1 + JSON', tcp: true, msgOv: 260, mul: 1.0, segOv: 40 },
+  grpc: { name: 'gRPC (HTTP/2)', tcp: true, msgOv: 60, mul: 0.7, segOv: 40 },
+  antp: { name: 'ANTP-Lite', tcp: false, msgOv: 0, mul: 0.7, segOv: 62 }
+};
+class Sim {
+  constructor(o) {
+    this.o = Object.assign({ profile: 'degraded', stack: 'antp', priority: true, predictor: true, compress: true, theta: 0.25, seed: 42 }, o);
+    const p = PROFILES[this.o.profile]; this.S = STACKS[this.o.stack];
+    this.antp = this.o.stack === 'antp';
+    this.rate = p.mbps * 1e6 / 8 / 1000; this.owd = p.rtt / 2; this.rtt = p.rtt; this.loss = p.loss;
+    this.r = mulberry32(this.o.seed * 31 + 7); this.wr = mulberry32(this.o.seed);
+    this.t = 0; this.lowCap = 32000; this.low = []; this.lowBytes = 0; this.tx = null; this.txRem = 0; this.wire = [];
+    this.q = { C: [], D: [], B: [] }; this.fifo = []; this.retx = []; this.bulkQ = 0;
+    this.useFifo = !this.antp || !this.o.priority;
+    this.hist = [...PRIOR]; this.phase = 'infer'; this.inferStart = 0; this.inferEnd = this.sampleInfer(); this.toolEnd = 0;
+    this.task = null; this.tct = []; this.cdBytes = 0; this.tasks = 0; this.bulkBytes = 0; this.lost = 0; this.paused = false; this.pB = 0; this.id = 0;
+    this.H = this.lowCap / this.rate + 40;
+    this.sseq = 0; this.rnext = 0; this.rbuf = new Map();
+    this.compress = this.antp && this.o.compress && (this.rate < 400 || this.loss >= 0.01);
+  }
+  sampleInfer() { return Math.max(400, 1500 * Math.exp(0.35 * gauss(this.wr))); }
+  frames(cls, bytes, task) {
+    const S = this.S; let payload = (cls === 'D' && this.compress) ? 384 : Math.round(bytes * S.mul) + S.msgOv;
+    const out = []; while (payload > 0) { const c = Math.min(1200, payload); payload -= c; out.push({ id: ++this.id, cls, size: c + S.segOv, task }); }
+    return out;
+  }
+  enqueue(f) { if (this.S.tcp) f.sseq = this.sseq++; if (this.useFifo) this.fifo.push(f); else this.q[f.cls].push(f); }
+  startBurst() {
+    this.hist.push(this.t - this.inferStart); if (this.hist.length > 40) this.hist.shift();
+    const task = { start: this.t, pending: 0 }; this.task = task;
+    const fr = []; const n = 3 + Math.floor(this.wr() * 3);
+    for (let i = 0; i < n; i++) fr.push(...this.frames('C', 220 + this.wr() * 260, task));
+    fr.push(...this.frames('D', 1500 + this.wr() * 3000, task));
+    task.pending = fr.length; fr.forEach(f => this.enqueue(f)); this.phase = 'burst';
+  }
+  topUpBulk() { if (this.paused) return; while (this.bulkQ < 24000) { const f = { id: ++this.id, cls: 'B', size: 1200 + this.S.segOv, task: null }; this.bulkQ += f.size; this.enqueue(f); } }
+  next() {
+    if (this.useFifo) return this.fifo[0] || null;
+    if (this.q.C.length) return this.q.C[0]; if (this.q.D.length) return this.q.D[0];
+    if (!this.paused && this.q.B.length) return this.q.B[0]; return null;
+  }
+  feed() {
+    for (let i = this.retx.length - 1; i >= 0; i--) { const r = this.retx[i]; if (r.at <= this.t) { this.retx.splice(i, 1); r.f.retx = true; if (this.useFifo) this.fifo.unshift(r.f); else this.q[r.f.cls].unshift(r.f); } }
+    for (;;) {
+      const f = this.next(); if (!f || this.lowBytes + f.size > this.lowCap) break;
+      if (this.useFifo) this.fifo.shift(); else this.q[f.cls].shift();
+      if (f.cls === 'B' && !f.retx) this.bulkQ -= f.size;
+      this.low.push(f); this.lowBytes += f.size;
+    }
+  }
+  transmit() {
+    let budget = this.rate;
+    while (budget > 0) {
+      if (!this.tx) { if (!this.low.length) break; this.tx = this.low.shift(); this.lowBytes -= this.tx.size; this.txRem = this.tx.size; }
+      const use = Math.min(budget, this.txRem); this.txRem -= use; budget -= use;
+      if (this.txRem <= 1e-9) { const f = this.tx; this.tx = null; if (f.cls !== 'B') this.cdBytes += f.size; this.wire.push({ f, sent: this.t, arrive: this.t + this.owd, lost: this.r() < this.loss }); }
+    }
+  }
+  arrivals() {
+    for (let i = 0; i < this.wire.length;) { const w = this.wire[i]; if (w.arrive <= this.t) { this.wire.splice(i, 1); this.arrive(w); } else i++; }
+  }
+  arrive(w) {
+    const f = w.f;
+    if (w.lost) {
+      this.lost++;
+      if (this.S.tcp) { this.retx.push({ at: this.t + this.owd + Math.max(200, this.rtt), f }); return; }
+      if (f.cls === 'B') return;
+      this.retx.push({ at: this.t + this.owd + 10, f }); return;
+    }
+    if (this.S.tcp) { this.rbuf.set(f.sseq, f); while (this.rbuf.has(this.rnext)) { const g = this.rbuf.get(this.rnext); this.rbuf.delete(this.rnext); this.rnext++; this.deliver(g); } }
+    else this.deliver(f);
+  }
+  deliver(f) {
+    if (f.cls === 'B') { this.bulkBytes += f.size; return; }
+    const task = f.task; if (!task) return;
+    if (--task.pending === 0 && task === this.task) { const v = this.t - task.start; this.tct.push(v); this.tasks++; this.lastTct = v; this.phase = 'tool'; this.toolEnd = this.t + 80 + this.owd; this.task = null; }
+  }
+  step() {
+    this.t++;
+    if (this.phase === 'infer' && this.t >= this.inferEnd) this.startBurst();
+    else if (this.phase === 'tool' && this.t >= this.toolEnd) { this.phase = 'infer'; this.inferStart = this.t; this.inferEnd = this.t + this.sampleInfer(); }
+    const pInfer = this.phase === 'infer' ? hazardFrom(this.hist, this.t - this.inferStart, this.H) : 1;
+    if (this.antp && this.o.predictor) { this.pB = pInfer; this.paused = this.phase === 'infer' ? pInfer > this.o.theta : this.phase === 'burst'; }
+    else { this.pB = pInfer; this.paused = false; }
+    this.topUpBulk(); this.feed(); this.transmit(); this.arrivals();
+  }
+}
+
+const simState = { profile: 'degraded', stack: 'antp', running: false, speed: 1, sim: null, acc: 0, lastUI: 0 };
+function simCfg() { return { profile: simState.profile, stack: simState.stack, priority: $('#simPrio').checked, predictor: $('#simPred').checked, compress: $('#simComp').checked, theta: +$('#simTh').value, seed: 42 }; }
+$('#simTh').addEventListener('input', () => { $('#simThV').textContent = (+$('#simTh').value).toFixed(2); simNew(); });
+function simNew() { simState.sim = new Sim(simCfg()); simUI(); drawSim(); }
+function simSyncToggles() { const a = simState.stack === 'antp'; ['#simPrio', '#simPred', '#simComp'].forEach(s => $(s).disabled = !a); }
+$$('#simProfile button').forEach(b => b.addEventListener('click', () => { $$('#simProfile button').forEach(x => x.classList.toggle('on', x === b)); simState.profile = b.dataset.p; simNew(); }));
+$$('#simStack button').forEach(b => b.addEventListener('click', () => { $$('#simStack button').forEach(x => x.classList.toggle('on', x === b)); simState.stack = b.dataset.s; simSyncToggles(); simNew(); }));
+['#simPrio', '#simPred', '#simComp'].forEach(s => $(s).addEventListener('change', simNew));
+$('#simSpd').addEventListener('input', () => { simState.speed = +$('#simSpd').value; $('#simSpdV').textContent = simState.speed + '×'; });
+$('#simPlay').addEventListener('click', () => { simState.running = !simState.running; $('#simPlay').textContent = simState.running ? '❚❚ Pause' : '▶ Run'; });
+$('#simReset').addEventListener('click', simNew);
+function simUI() {
+  const s = simState.sim;
+  $('#stTasks').textContent = s.tasks;
+  $('#stLast').textContent = fmtMs(s.lastTct);
+  $('#stP').innerHTML = s.tct.length ? `${fmtMs(pct(s.tct, 50))} <small>/ ${fmtMs(pct(s.tct, 99))}</small>` : '–';
+  $('#stBytes').textContent = s.tasks ? fmtB(s.cdBytes / s.tasks) : '–';
+  drawTct();
+}
+function drawTct() {
+  const cv = $('#tctCanvas'); if (!cv.offsetParent) return; const ctx = setupCanvas(cv), W = 1240, H = 170; const s = simState.sim;
+  ctx.clearRect(0, 0, W, H); ctx.font = '12px JetBrains Mono, monospace';
+  const data = s.tct.slice(-80); const mx = Math.max(400, ...data, 1) * 1.15;
+  ctx.fillStyle = COL.faint; ctx.fillText('task completion time, last 80 tasks', 14, 18); ctx.fillText(fmtMs(mx), W - 70, 18);
+  const bw = (W - 30) / 80;
+  data.forEach((v, i) => { const h = v / mx * (H - 40); ctx.fillStyle = v > 1000 ? COL.C : v > 400 ? COL.A : COL.D; rrect(ctx, 14 + i * bw, H - 10 - h, Math.max(2, bw - 3), h, 3); ctx.fill(); });
+  if (data.length > 3) { const p99 = pct(s.tct, 99); const y = H - 10 - p99 / mx * (H - 40); ctx.setLineDash([6, 5]); ctx.strokeStyle = COL.Ct; ctx.beginPath(); ctx.moveTo(14, y); ctx.lineTo(W - 14, y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = COL.Ct; ctx.fillText('p99 ' + fmtMs(p99), W - 120, y - 6); }
+}
+function drawSim() {
+  const cv = $('#simCanvas'); if (!cv.offsetParent || !simState.sim) return;
+  const ctx = setupCanvas(cv), W = 1240, H = 420, s = simState.sim; const p = PROFILES[s.o.profile];
+  ctx.clearRect(0, 0, W, H);
+  const colOf = c => c === 'C' ? COL.C : c === 'D' ? COL.D : COL.B;
+  ctx.font = '600 12px JetBrains Mono, monospace'; ctx.fillStyle = COL.faint;
+  ctx.fillText('CLIENT · ' + STACKS[s.o.stack].name.toUpperCase(), 24, 30); ctx.fillText('MODEM BUFFER', 430, 30); ctx.fillText('MOBILE LINK', 640, 30); ctx.fillText('SERVER', 1060, 30);
+  // agent phase
+  ctx.font = '15px Inter, sans-serif'; ctx.fillStyle = COL.text;
+  const ph = s.phase === 'infer' ? `Agent: thinking… ${((s.t - s.inferStart) / 1000).toFixed(1)} s` : s.phase === 'burst' ? 'Agent: tool-call burst in flight' : 'Agent: tool running';
+  ctx.fillText(ph, 24, 58);
+  // queues
+  const lane = (y, label, items, color, note) => {
+    ctx.font = '600 12px JetBrains Mono, monospace'; ctx.fillStyle = color; ctx.fillText(label, 24, y + 18);
+    const max = 12; items.slice(0, max).forEach((f, i) => { ctx.globalAlpha = f.dim ? 0.35 : 1; ctx.fillStyle = colOf(f.cls); rrect(ctx, 120 + i * 22, y, 18, 26, 4); ctx.fill(); ctx.globalAlpha = 1; });
+    if (items.length > max) { ctx.fillStyle = COL.mute; ctx.font = '12px JetBrains Mono, monospace'; ctx.fillText('+' + (items.length - max), 120 + max * 22 + 4, y + 18); }
+    if (note) { ctx.fillStyle = COL.At; ctx.font = '600 12px JetBrains Mono, monospace'; ctx.fillText(note, 120, y + 44); }
+  };
+  if (!s.useFifo) {
+    lane(82, 'CONTROL', s.q.C, COL.Ct); lane(132, 'DELTA', s.q.D, COL.Dt);
+    lane(182, 'BULK', s.q.B.map(f => ({ ...f, dim: s.paused })), COL.Bt, s.paused ? 'BULK paused by predictor' : '');
+  } else {
+    ctx.font = '600 12px JetBrains Mono, monospace'; ctx.fillStyle = COL.mute; ctx.fillText('ONE SEND QUEUE (FIFO)', 24, 100);
+    s.fifo.slice(0, 32).forEach((f, i) => { ctx.fillStyle = colOf(f.cls); rrect(ctx, 24 + (i % 16) * 22, 112 + Math.floor(i / 16) * 32, 18, 26, 4); ctx.fill(); });
+    if (s.fifo.length > 32) { ctx.fillStyle = COL.mute; ctx.fillText('+' + (s.fifo.length - 32), 24, 192); }
+    const firstC = s.fifo.findIndex(f => f.cls !== 'B');
+    if (firstC > 0) { ctx.fillStyle = COL.Ct; ctx.font = '600 12px JetBrains Mono, monospace'; ctx.fillText(`tool calls stuck behind ${firstC} frames`, 24, 222); }
+  }
+  // predictor gauge
+  ctx.font = '600 12px JetBrains Mono, monospace'; ctx.fillStyle = COL.faint;
+  const predOn = s.antp && s.o.predictor;
+  ctx.fillText(predOn ? `ML PREDICTOR · P(burst within ${Math.round(s.H)} ms)` : 'ML PREDICTOR · off', 24, 262);
+  rrect(ctx, 24, 274, 340, 16, 8); ctx.fillStyle = COL.panel; ctx.fill(); ctx.strokeStyle = COL.line; ctx.stroke();
+  if (predOn) { rrect(ctx, 24, 274, Math.max(16, 340 * s.pB), 16, 8); ctx.fillStyle = COL.A; ctx.fill(); const tx = 24 + 340 * s.o.theta; ctx.fillStyle = COL.Ct; ctx.fillRect(tx - 1, 268, 3, 28); ctx.fillText('θ', tx - 3, 310); }
+  ctx.fillStyle = COL.mute; ctx.font = '12px JetBrains Mono, monospace';
+  ctx.fillText(s.compress ? 'Compression ON · DELTA → 384 B intent' : (s.antp && s.o.compress ? 'Compression armed · link not degraded' : 'Semantic compression off'), 24, 340);
+  // modem buffer
+  const bx = 430, by = 50, bw = 140, bh = 300;
+  rrect(ctx, bx, by, bw, bh, 10); ctx.fillStyle = COL.panel; ctx.fill(); ctx.strokeStyle = COL.line; ctx.lineWidth = 1.5; ctx.stroke();
+  let yy = by + bh - 4;
+  for (const f of s.low) { const h = f.size / s.lowCap * (bh - 8); ctx.fillStyle = colOf(f.cls); ctx.fillRect(bx + 6, yy - h + 1, bw - 12, Math.max(1, h - 1.5)); yy -= h; }
+  ctx.fillStyle = COL.mute; ctx.font = '12px JetBrains Mono, monospace'; ctx.fillText(`${(s.lowBytes / 1024).toFixed(1)} / ${s.lowCap / 1024} KB`, bx + 20, by + bh + 22);
+  ctx.fillText(`drains in ${Math.round(s.lowBytes / s.rate)} ms`, bx + 14, by + bh + 40);
+  // tx
+  if (s.tx) { ctx.fillStyle = colOf(s.tx.cls); const prog = 1 - s.txRem / s.tx.size; rrect(ctx, 590, 186, 26, 30, 5); ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1; ctx.fillRect(590, 216 - 30 * prog, 26, 30 * prog); }
+  // link pipe
+  const lx = 640, lw = 380, ly = 170;
+  rrect(ctx, lx, ly, lw, 62, 31); ctx.fillStyle = COL.C + '18'; ctx.fill(); ctx.strokeStyle = COL.C + '88'; ctx.lineWidth = 1.5; ctx.stroke();
+  for (const w of s.wire) {
+    const prog = clamp((s.t - w.sent) / s.owd, 0, 1); const x = lx + 14 + prog * (lw - 48);
+    if (w.lost && prog > 0.55) { ctx.strokeStyle = COL.C; ctx.lineWidth = 3; const cx = lx + 14 + 0.55 * (lw - 48) + 10, cy = ly + 31; ctx.beginPath(); ctx.moveTo(cx - 8, cy - 8); ctx.lineTo(cx + 8, cy + 8); ctx.moveTo(cx + 8, cy - 8); ctx.lineTo(cx - 8, cy + 8); ctx.stroke(); continue; }
+    ctx.fillStyle = colOf(w.f.cls); rrect(ctx, x, ly + 17, 20, 28, 4); ctx.fill();
+  }
+  ctx.fillStyle = COL.mute; ctx.font = '12px JetBrains Mono, monospace';
+  ctx.fillText(`${p.name} · RTT ${p.rtt} ms · loss ${p.loss * 100}% · ${p.mbps} Mbit/s`, lx + 10, ly + 92);
+  ctx.fillText(`frames lost so far: ${s.lost}`, lx + 10, ly + 112);
+  // server
+  const sx = 1060; rrect(ctx, sx, 50, 160, 300, 12); ctx.fillStyle = COL.panel; ctx.fill(); ctx.strokeStyle = COL.line; ctx.stroke();
+  ctx.font = '12px JetBrains Mono, monospace'; ctx.fillStyle = COL.mute;
+  const rows = [['tasks done', s.tasks], ['last task', fmtMs(s.lastTct)], ['BULK goodput', s.t ? (s.bulkBytes / s.t).toFixed(1) + ' KB/s' : '–'], ['sim time', (s.t / 1000).toFixed(1) + ' s']];
+  rows.forEach(([k, v], i) => { ctx.fillStyle = COL.faint; ctx.fillText(k, sx + 14, 84 + i * 62); ctx.fillStyle = COL.text; ctx.font = '600 20px Space Grotesk, sans-serif'; ctx.fillText(String(v), sx + 14, 110 + i * 62); ctx.font = '12px JetBrains Mono, monospace'; });
+  // arrows
+  ctx.strokeStyle = COL.faint; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(372, 200); ctx.lineTo(422, 200); ctx.moveTo(1026, 200); ctx.lineTo(1052, 200); ctx.stroke();
+  // legend
+  [['CONTROL', COL.C], ['DELTA', COL.D], ['BULK', COL.B]].forEach(([n, c], i) => { ctx.fillStyle = c; rrect(ctx, 640 + i * 120, 384, 14, 14, 3); ctx.fill(); ctx.fillStyle = COL.mute; ctx.fillText(n, 660 + i * 120, 396); });
+}
+
+/* comparison */
+$('#cmpRun').addEventListener('click', async () => {
+  const btn = $('#cmpRun'); btn.disabled = true;
+  const configs = [
+    ['HTTP/1.1 + JSON', { stack: 'http' }],
+    ['gRPC (HTTP/2)', { stack: 'grpc' }],
+    ['ANTP-Lite, priority only', { stack: 'antp', priority: true, predictor: false, compress: false }],
+    ['ANTP-Lite, full', { stack: 'antp', priority: true, predictor: true, compress: true }]
+  ];
+  const res = [];
+  for (const [name, c] of configs) {
+    const tct = []; let bytes = 0, tasks = 0, bulk = 0, simT = 0;
+    for (const seed of [11, 23, 37]) {
+      $('#cmpProg').textContent = `running ${name} · seed ${seed}…`; await sleep(16);
+      const s = new Sim({ ...c, profile: simState.profile, theta: +$('#simTh').value, seed }); for (let i = 0; i < 180000; i++) s.step();
+      tct.push(...s.tct); bytes += s.cdBytes; tasks += s.tasks; bulk += s.bulkBytes; simT += s.t;
+    }
+    res.push({ name, p50: pct(tct, 50), p99: pct(tct, 99), bpt: bytes / tasks, tasks, bulk: bulk / simT });
+  }
+  $('#cmpProg').textContent = `profile: ${PROFILES[simState.profile].name}`;
+  const mx = Math.max(...res.map(r => r.p99)); const mb = Math.max(...res.map(r => r.bpt));
+  $('#cmpOut').innerHTML = `<table class="cmp-table"><tr><th>Stack</th><th class="n">p50 task time</th><th class="n">p99 task time</th><th class="n">Bytes per task</th><th class="n">Tasks</th><th class="n">BULK goodput</th></tr>` +
+    res.map(r => `<tr><td><b>${r.name}</b></td><td class="n">${fmtMs(r.p50)}</td><td class="n">${fmtMs(r.p99)}<div class="hbar" style="width:${r.p99 / mx * 100}%;background:var(--coral)"></div></td><td class="n">${fmtB(r.bpt)}<div class="hbar" style="width:${r.bpt / mb * 100}%;background:var(--teal)"></div></td><td class="n">${r.tasks}</td><td class="n">${r.bulk.toFixed(1)} KB/s</td></tr>`).join('') + '</table>';
+  btn.disabled = false;
+});
+
+/* =================================================================
+   main loop
+   ================================================================= */
+let lastT = performance.now(), ovAcc = 0;
+function loop(now) {
+  const dt = Math.min(100, now - lastT); lastT = now;
+  if (current === 'overview') { ovAcc += dt; while (ovAcc > 45) { ovStep(); ovAcc -= 45; } ovDraw(); }
+  if (current === 'simulator' && simState.sim) {
+    if (simState.running) { simState.acc += dt * simState.speed; let n = 0; while (simState.acc >= 1 && n < 4000) { simState.sim.step(); simState.acc -= 1; n++; } }
+    drawSim(); if (now - simState.lastUI > 250) { simUI(); simState.lastUI = now; }
+  }
+  requestAnimationFrame(loop);
+}
+simNew(); simSyncToggles();
+const initial = (location.hash || '#overview').slice(1).split(':');
+showTab(initial[0], initial[1]);
+renderFrame(); renderSemantic();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
