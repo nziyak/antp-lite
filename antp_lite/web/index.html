@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANTP-Lite · Live Protocol Demo App</title>
+<style>
+:root{
+  --bg:#0B1220; --bg2:#0F192B; --panel:#142036; --panel2:#1A2942; --line:#2A3B58;
+  --text:#E8EEF7; --mute:#A3B1C6; --faint:#6F7F99;
+  --amber:#F2A93B; --teal:#2FB39A; --coral:#F0653F; --slate:#8C9AB3; --violet:#9D8CF0;
+  --amber-t:#F6BE63; --teal-t:#45C9AE; --coral-t:#FF8A66; --slate-t:#B3C0D4; --violet-t:#B9ADF7;
+  --t-amber:rgba(242,169,59,.15); --t-teal:rgba(47,179,154,.15); --t-coral:rgba(240,101,63,.15);
+  --t-slate:rgba(140,154,179,.15); --t-violet:rgba(157,140,240,.17);
+  --shadow:0 12px 32px rgba(0,0,0,.35); --r:14px;
+  --head:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+:root[data-theme="light"]{
+  --bg:#F4F2EC; --bg2:#ECE8DE; --panel:#FBFAF6; --panel2:#F1EEE6; --line:#D6CFC0;
+  --text:#121C2B; --mute:#4A5568; --faint:#7A8496;
+  --amber-t:#8A5000; --teal-t:#0B6B59; --coral-t:#AE3414; --slate-t:#46546E; --violet-t:#4F3FB0;
+  --shadow:0 8px 24px rgba(18,28,43,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--body);font-size:14px;line-height:1.5;
+  background-image:radial-gradient(circle at 12% -10%, rgba(242,169,59,.08), transparent 40%),
+                   radial-gradient(circle at 100% 0%, rgba(47,179,154,.07), transparent 35%);
+  min-height:100vh;
+}
+h1,h2,h3,h4{font-family:var(--head);margin:0;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:var(--mono)}
+.mute{color:var(--mute)}
+.faint{color:var(--faint)}
+
+/* Header */
+.top{
+  position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:16px;
+  padding:10px 22px;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;font-size:18px}
+.logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--coral),var(--amber));display:inline-block}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);display:inline-block}
+.tabs{display:flex;gap:6px;flex:1;justify-content:center}
+.tab{background:none;border:1px solid transparent;border-radius:9px;padding:7px 14px;color:var(--mute);font-weight:600;transition:.15s}
+.tab:hover{color:var(--text);background:var(--panel)}
+.tab.active{color:var(--text);background:var(--panel2);border-color:var(--amber)}
+.icon-btn{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 11px;font-size:13px}
+
+main{max-width:1380px;margin:0 auto;padding:18px 20px 50px}
+.view{display:none}
+.view.active{display:block}
+
+/* Controls bar */
+.ctrl-bar{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:12px 16px;margin-bottom:16px;box-shadow:var(--shadow);
+}
+.ctrl-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctrl-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--faint)}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px}
+.seg button{background:none;border:0;border-radius:8px;padding:5px 10px;color:var(--mute);font-size:12.5px;font-weight:600}
+.seg button.on{background:var(--panel2);color:var(--text);box-shadow:0 0 0 1px var(--amber)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-weight:600;font-size:13px;transition:.15s}
+.btn:hover{border-color:var(--amber)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--amber);color:#1B1300;border-color:var(--amber)}
+.btn.teal{background:var(--t-teal);border-color:var(--teal);color:var(--teal-t)}
+.btn.coral{background:var(--t-coral);border-color:var(--coral);color:var(--coral-t)}
+.btn.violet{background:var(--t-violet);border-color:var(--violet);color:var(--violet-t)}
+.btn.small{padding:5px 10px;font-size:12px}
+
+/* Layout */
+.layout-live{display:grid;grid-template-columns:440px 1fr;gap:18px;align-items:start}
+@media(max-width:1050px){.layout-live{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:860px){.grid2,.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid2,.grid4{grid-template-columns:1fr}}
+
+/* Phone frame */
+.phone{
+  background:var(--bg2);border:2px solid var(--line);border-radius:26px;
+  padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;
+}
+.phone-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:4px 8px 8px;border-bottom:1px solid var(--line);font-size:12px;
+}
+.chat-box{
+  height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;
+  padding:6px 4px;scroll-behavior:smooth;
+}
+.msg{max-width:92%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.45}
+.msg.user{align-self:flex-end;background:var(--t-amber);border:1px solid color-mix(in srgb,var(--amber) 45%,transparent)}
+.msg.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.msg.system{align-self:center;max-width:100%;font-family:var(--mono);font-size:11.5px;color:var(--teal-t);background:var(--t-teal);border:1px solid color-mix(in srgb,var(--teal) 35%,transparent);padding:6px 10px}
+.msg-meta{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-family:var(--mono);font-size:11px;display:flex;gap:8px;flex-wrap:wrap}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:500;transition:.15s}
+.chip:hover{border-color:var(--amber);background:var(--panel2)}
+.composer{display:flex;gap:8px;margin-top:2px}
+input[type=text],textarea,select{
+  background:var(--bg2);border:1px solid var(--line);border-radius:9px;
+  padding:8px 10px;color:var(--text);font:inherit;font-size:13px;width:100%;
+}
+input[type=range]{accent-color:var(--amber)}
+
+/* Pills & KPIs */
+.pill{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.5px}
+.p-CONTROL{background:var(--t-coral);color:var(--coral-t);border:1px solid var(--coral)}
+.p-DELTA{background:var(--t-teal);color:var(--teal-t);border:1px solid var(--teal)}
+.p-BULK{background:var(--t-slate);color:var(--slate-t);border:1px solid var(--slate)}
+.p-SECURITY{background:var(--t-violet);color:var(--violet-t);border:1px solid var(--violet)}
+.p-ML{background:var(--t-amber);color:var(--amber-t);border:1px solid var(--amber)}
+
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.kpi-title{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;color:var(--faint);letter-spacing:.8px}
+.kpi-val{font-family:var(--head);font-size:21px;font-weight:700;margin-top:3px}
+.kpi-sub{font-size:11.5px;color:var(--mute);margin-top:2px}
+.bar-track{height:7px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:6px;border:1px solid var(--line)}
+.bar-fill{height:100%;border-radius:99px;transition:width .25s ease}
+
+/* Tables & Logs */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.6px}
+.log-list{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.log-item{
+  background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;
+  font-family:var(--mono);font-size:11.5px;display:flex;flex-direction:column;gap:3px;
+}
+.log-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hex-line{font-size:10.5px;color:var(--faint);word-break:break-all}
+
+/* Benchmark bars */
+.bchart{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.brow{display:grid;grid-template-columns:72px 1fr 78px;align-items:center;gap:10px;font-family:var(--mono);font-size:12px}
+.bbar-bg{height:16px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bbar-fg{height:100%;border-radius:5px;transition:width .35s ease}
+
+/* Replay window bitmap */
+.bitmap{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-top:8px}
+.slot{
+  border-radius:5px;padding:4px 2px;text-align:center;font-family:var(--mono);font-size:10px;
+  background:var(--bg2);border:1px solid var(--line);color:var(--faint);
+}
+.slot.seen{background:var(--t-violet);border-color:var(--violet);color:var(--violet-t);font-weight:700}
+.slot.head{outline:2px solid var(--amber)}
+.ok{color:var(--teal-t);font-weight:700}
+.bad{color:var(--coral-t);font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo"></span>
+    <span>ANTP-Lite</span>
+    <span class="pill p-DELTA"><span class="live-dot"></span> LIVE UDP + TCP</span>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" onclick="switchTab('live', this)">1. Live Mobile Agent</button>
+    <button class="tab" onclick="switchTab('bench', this)">2. Benchmark Lab</button>
+    <button class="tab" onclick="switchTab('sec', this)">3. Wire Frame &amp; Security</button>
+  </nav>
+  <button class="icon-btn" onclick="toggleTheme()" title="Toggle light/dark theme">Theme</button>
+</header>
+
+<main>
+  <!-- Global Network & Stack Control Strip -->
+  <section class="ctrl-bar">
+    <div class="ctrl-group">
+      <span class="ctrl-label">Mobile Link</span>
+      <div class="seg" id="profileSeg">
+        <button data-v="good4g" onclick="setProfile('good4g')">Good 4G</button>
+        <button data-v="degraded" class="on" onclick="setProfile('degraded')">Degraded</button>
+        <button data-v="celledge" onclick="setProfile('celledge')">Cell Edge</button>
+        <button data-v="outage" onclick="setProfile('outage')">3s Outage</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">ANTP Stack</span>
+      <div class="seg" id="ablationSeg">
+        <button data-v="A0" onclick="setAblation('A0')">A0 Priority</button>
+        <button data-v="A1" onclick="setAblation('A1')">A1 +ML</button>
+        <button data-v="A2" onclick="setAblation('A2')">A2 +Delta/Sem</button>
+        <button data-v="A3" class="on" onclick="setAblation('A3')">A3 Full</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Threshold θ = <strong id="thetaVal" class="mono">0.35</strong></span>
+      <input type="range" id="thetaSlider" min="0.05" max="0.95" step="0.05" value="0.35" style="width:110px" onchange="setTheta(this.value)" oninput="document.getElementById('thetaVal').textContent=Number(this.value).toFixed(2)">
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px">
+      <button class="btn small" onclick="resetSession()">Reset Session</button>
+    </div>
+  </section>
+
+  <!-- TAB 1: LIVE MOBILE AI AGENT -->
+  <section id="view-live" class="view active">
+    <div class="layout-live">
+      <!-- Left: Mobile Phone AI Agent -->
+      <div class="phone">
+        <div class="phone-top">
+          <span class="mono"><strong>YHT Travel Agent</strong> · Edge Client</span>
+          <span id="phoneNetBadge" class="pill p-ML">DEGRADED · 2 Mbps</span>
+        </div>
+
+        <div class="chat-box" id="chatBox"></div>
+
+        <div class="ctrl-label" style="margin-top:2px">Guided Walkthrough (Section IV-D · Real UDP vs HTTP/1.1)</div>
+        <div class="chip-row">
+          <button class="chip" onclick="runStep('Search morning YHT trains from Gebze to Ankara', 'search_trains', {from:'Gebze',to:'Ankara'}, 0.35, 24576)">1. Search Trains (+24 KB BULK)</button>
+          <button class="chip" onclick="sendLongEdit()">2. Long Edit (760 B → INTENT)</button>
+          <button class="chip" onclick="runStep('Check quiet-zone window seat on YHT-81004', 'check_seat', {train_id:'YHT-81004',preference:'window'}, 0.35, 24576)">3. Check Seat</button>
+          <button class="chip" onclick="runStep('Hold and confirm ticket for YHT-81004 seat 3-12A', 'confirm_booking', {train_id:'YHT-81004',seat:'3-12A'}, 0.25, 0)">4. Confirm Booking</button>
+        </div>
+
+        <div class="ctrl-label">Link &amp; Fault Injection</div>
+        <div class="chip-row">
+          <button class="btn small" onclick="injectBulk()">Queue 24 KB BULK</button>
+          <button class="btn small teal" onclick="triggerDeltaLoss()">Drop DELTA (Test RESYNC)</button>
+          <button class="btn small coral" onclick="triggerOutage()">3s Tunnel Outage</button>
+        </div>
+
+        <div class="composer">
+          <input type="text" id="customEditInput" placeholder="Send custom context edit (try >384 chars on Degraded link)...">
+          <button class="btn primary small" onclick="sendCustomEdit()">Send DELTA</button>
+        </div>
+      </div>
+
+      <!-- Right: Live Protocol & Link Monitor -->
+      <div class="stack">
+        <!-- 4 Live Telemetry KPIs -->
+        <div class="grid4">
+          <div class="kpi">
+            <div class="kpi-title">Modem FIFO Buffer</div>
+            <div class="kpi-val" id="kpiBuf">0 KB</div>
+            <div class="kpi-sub" id="kpiBufSub">drain 0 ms · 32 KB cap</div>
+            <div class="bar-track"><div class="bar-fill" id="bufBar" style="width:0%;background:var(--amber)"></div></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-title">ML Burst Predictor</div>
+            <div class="kpi-val" id="kpiPredState">NORMAL</div>
+            <div class="kpi-sub" id="kpiPredSub">P(burst)=0.00 · H=20 ms</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-title">Semantic Savings</div>
+            <div class="kpi-val" id="kpiSemSaved">0 B</div>
+            <div class="kpi-sub" id="kpiSemSub">degraded: off</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-title">Context Sync</div>
+            <div class="kpi-val" id="kpiCtxVer">v0 ↔ v0</div>
+            <div class="kpi-sub" id="kpiCtxSub">0 resyncs · 0 backfills</div>
+          </div>
+        </div>
+
+        <!-- Live Side-by-Side Comparison -->
+        <div class="card">
+          <h3>
+            <span>Live Measured Steps: ANTP-Lite (UDP) vs HTTP/1.1 (TCP)</span>
+            <span class="mono mute" style="font-size:12px" id="totalsLabel">ANTP: 0 B · HTTP/1.1: 0 B</span>
+          </h3>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tool Call</th><th>Profile / Stack</th><th>ANTP UDP</th><th>HTTP/1.1 TCP</th><th>Speedup</th><th>Wire Bytes (ANTP vs HTTP)</th>
+                </tr>
+              </thead>
+              <tbody id="compBody">
+                <tr><td colspan="6" class="mute">Click a walkthrough step on the phone to measure real UDP vs TCP latency &amp; bytes.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Wire Frame Feed + Server Context Replica -->
+        <div class="grid2">
+          <div class="card">
+            <h3>
+              <span>Real UDP Wire Frame Capture</span>
+              <span class="mono faint" style="font-size:11px">18 B hdr + payload + 16 B HMAC</span>
+            </h3>
+            <div class="log-list" id="frameFeed"></div>
+          </div>
+          <div class="card">
+            <h3>
+              <span>Server Context Replica &amp; Events</span>
+              <span class="mono faint" style="font-size:11px" id="replicaBadge">v0</span>
+            </h3>
+            <div class="log-list" id="replicaTurns" style="max-height:130px;margin-bottom:10px"></div>
+            <div class="ctrl-label" style="margin-bottom:4px">Server Pipeline Log</div>
+            <div class="log-list" id="serverFeed" style="max-height:110px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: BENCHMARK LAB -->
+  <section id="view-bench" class="view">
+    <div class="card">
+      <h3>
+        <span>Evaluation Matrix (Section XI · HTTP/1.1 &amp; gRPC vs ANTP-Lite A0–A3)</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="benchSteps" style="width:auto">
+            <option value="30">30 steps/seed (fast)</option>
+            <option value="50" selected>50 steps/seed</option>
+            <option value="80">80 steps/seed</option>
+          </select>
+          <button class="btn primary" id="runBenchBtn" onclick="runBenchmark()">Run Real Evaluation</button>
+          <button class="btn" id="dlBenchBtn" onclick="downloadBenchmark()" disabled>Download JSON</button>
+        </div>
+      </h3>
+      <p class="mute" style="margin-top:4px">Runs disjoint synthetic traces (seeds 100–102) across all 4 mobile profiles using the Python protocol modules, ML predictor, delta engine, and semantic compressor.</p>
+
+      <div class="grid2" style="margin-top:16px" id="benchCharts"></div>
+
+      <div style="overflow-x:auto;margin-top:18px">
+        <table>
+          <thead>
+            <tr>
+              <th>Profile</th><th>Stack</th><th>p50 (ms)</th><th>p99 (ms)</th><th>Bytes / Step</th><th>Outage Rec. (ms)</th><th>Predictor Recall</th><th>BULK Paused</th><th>Retx</th>
+            </tr>
+          </thead>
+          <tbody id="benchBody">
+            <tr><td colspan="9" class="mute">Click "Run Real Evaluation" to generate measured benchmark results.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: WIRE FRAME & SECURITY LAB -->
+  <section id="view-sec" class="view">
+    <div class="grid2">
+      <div class="card stack">
+        <h3><span>Live Frame Builder &amp; Attack Injector (Section VIII, Table XIII)</span></h3>
+        <div>
+          <div class="ctrl-label" style="margin-bottom:4px">Payload (Table IX worked example pre-loaded)</div>
+          <input type="text" id="secPayload" value='search_trains(from="Gebze",to="Ankara")'>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <div style="flex:1">
+            <div class="ctrl-label" style="margin-bottom:4px">Class</div>
+            <select id="secClass">
+              <option value="CONTROL" selected>CONTROL (00 · P0)</option>
+              <option value="DELTA">DELTA (01 · P1)</option>
+              <option value="BULK">BULK (10 · P2)</option>
+            </select>
+          </div>
+          <div style="flex:1">
+            <div class="ctrl-label" style="margin-bottom:4px">Stream ID</div>
+            <input type="text" id="secStream" value="9">
+          </div>
+        </div>
+        <div class="chip-row">
+          <button class="btn primary" onclick="fireSecurity('valid')">Send Valid Frame</button>
+          <button class="btn coral" onclick="fireSecurity('spoof_priority')">Priority Spoof (BULK→CTRL)</button>
+          <button class="btn coral" onclick="fireSecurity('tamper_payload')">Tamper Payload (1 bit)</button>
+          <button class="btn coral" onclick="fireSecurity('forged_key')">Forged Key</button>
+          <button class="btn violet" onclick="fireSecurity('replay_last')">Replay Last Valid</button>
+          <button class="btn violet" onclick="fireSecurity('old_replay')">Old Replay (&gt;64)</button>
+        </div>
+
+        <div id="secLastFrame" class="kpi">
+          <div class="kpi-title">Last Inspected Wire Frame</div>
+          <div class="kpi-sub">Send a valid frame or launch an attack to inspect real 18 B header + 16 B HMAC-SHA256 bytes and the server's SecurityGuard verdict.</div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <h3>
+          <span>Server SecurityGuard &amp; 64-Wide Sliding Replay Window</span>
+          <span class="mono mute" style="font-size:12px" id="secCounters">acc: 0 · hmac: 0 · replay: 0</span>
+        </h3>
+        <div class="kpi">
+          <div class="kpi-title">Stream 9 · 64-Bit Anti-Replay Bitmap</div>
+          <div class="kpi-sub" id="winInfo">No frames received yet on stream 9.</div>
+          <div class="bitmap" id="replayBitmap"></div>
+        </div>
+        <div class="ctrl-label">Server Verification Log</div>
+        <div class="log-list" id="secLog"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let STATE = null;
+let BENCH_ROWS = null;
+let BUSY = false;
+
+function switchTab(id, btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleTheme(){
+  const root = document.documentElement;
+  root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+
+async function api(path, body){
+  const opts = body !== undefined
+    ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}
+    : {method:'GET'};
+  const res = await fetch(path, opts);
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.json();
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderState(s){
+  STATE = s;
+  // Sync seg controls
+  document.querySelectorAll('#profileSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v === s.profile));
+  document.querySelectorAll('#ablationSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v === s.ablation));
+  document.getElementById('thetaSlider').value = s.theta;
+  document.getElementById('thetaVal').textContent = Number(s.theta).toFixed(2);
+
+  // Phone net badge
+  const prof = s.profiles[s.profile];
+  const badge = document.getElementById('phoneNetBadge');
+  const inOutage = s.link.uplink.in_outage;
+  badge.textContent = inOutage
+    ? `OUTAGE (${s.link.uplink.outage_remaining_s}s)`
+    : `${s.profile.toUpperCase()} · ${prof.rate_mbps} Mbps · ${prof.rtt_ms}ms`;
+  badge.className = 'pill ' + (inOutage ? 'p-CONTROL' : (s.predictor.degraded_mode ? 'p-ML' : 'p-DELTA'));
+
+  // KPI 1: Modem FIFO buffer
+  const bufB = s.link.uplink.buffer_bytes;
+  const bufCap = s.link.uplink.buffer_capacity || 32768;
+  const pct = Math.min(100, Math.round((bufB / bufCap) * 100));
+  document.getElementById('kpiBuf').textContent = `${(bufB/1024).toFixed(1)} KB`;
+  document.getElementById('kpiBufSub').textContent = `drain ${s.link.uplink.drain_time_ms} ms · ${Math.round(bufCap/1024)} KB cap`;
+  const bar = document.getElementById('bufBar');
+  bar.style.width = pct + '%';
+  bar.style.background = pct > 70 ? 'var(--coral)' : (pct > 25 ? 'var(--amber)' : 'var(--teal)');
+
+  // KPI 2: Predictor
+  const st = s.scheduler.state;
+  document.getElementById('kpiPredState').textContent = st;
+  document.getElementById('kpiPredState').style.color =
+    st === 'PAUSED' ? 'var(--amber-t)' : (st === 'BURST' ? 'var(--coral-t)' : 'var(--teal-t)');
+  document.getElementById('kpiPredSub').textContent =
+    `P(burst)=${s.predictor.burst_prob.toFixed(2)} · H=${s.predictor.horizon_ms} ms`;
+
+  // KPI 3: Semantic
+  document.getElementById('kpiSemSaved').textContent = `${s.semantic.saved_bytes.toLocaleString()} B`;
+  document.getElementById('kpiSemSub').textContent =
+    `degraded: ${s.predictor.degraded_mode ? 'ON (418 B INTENT)' : 'OFF (exact text)'}`;
+
+  // KPI 4: Context Sync
+  const rep = s.context.server_replica;
+  document.getElementById('kpiCtxVer').textContent = `v${s.context.client_version} ↔ v${rep.version}`;
+  document.getElementById('kpiCtxSub').textContent =
+    `${rep.resync_count} resyncs · ${rep.backfill_count} backfills`;
+
+  // Chat
+  const chatBox = document.getElementById('chatBox');
+  const prevLen = chatBox.dataset.len ? Number(chatBox.dataset.len) : 0;
+  if(s.chat.length !== prevLen){
+    chatBox.dataset.len = s.chat.length;
+    chatBox.innerHTML = s.chat.map(m => {
+      let meta = '';
+      if(m.meta && m.meta.antp_ms !== undefined){
+        meta = `<div class="msg-meta">
+          <span class="ok">ANTP UDP: ${m.meta.antp_ms} ms (${m.meta.antp_bytes} B)</span>
+          <span class="bad">HTTP/1.1: ${m.meta.http11_ms} ms (${m.meta.http11_bytes} B)</span>
+          <span class="pill p-ML">${m.meta.speedup}× faster</span>
+        </div>`;
+      }
+      return `<div class="msg ${m.role}">${esc(m.text)}${meta}</div>`;
+    }).join('');
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  // Totals & comparisons
+  document.getElementById('totalsLabel').textContent =
+    `ANTP CTRL+DELTA: ${s.totals.antp_control_delta_bytes.toLocaleString()} B · HTTP/1.1: ${s.totals.http11_wire_bytes.toLocaleString()} B`;
+  const compBody = document.getElementById('compBody');
+  if(s.comparisons.length){
+    compBody.innerHTML = [...s.comparisons].reverse().slice(0, 8).map(c => `
+      <tr>
+        <td class="mono">${esc(c.tool)}</td>
+        <td><span class="pill p-DELTA">${esc(c.profile)}</span> <span class="pill p-ML">${esc(c.ablation)}</span></td>
+        <td class="mono ok">${c.antp_ms} ms</td>
+        <td class="mono bad">${c.http11_ms} ms</td>
+        <td class="mono"><strong>${c.speedup}×</strong></td>
+        <td class="mono">${c.antp_bytes} B vs ${c.http11_bytes} B</td>
+      </tr>`).join('');
+  }
+
+  // Real UDP frame feed
+  const frameFeed = document.getElementById('frameFeed');
+  frameFeed.innerHTML = s.frames_log.length ? s.frames_log.slice(0, 20).map(f => `
+    <div class="log-item">
+      <div class="log-top">
+        <span class="pill p-${esc(f.class)}">${esc(f.class)}</span>
+        <span>${esc(f.dir.toUpperCase())} ${esc(f.op)}</span>
+        <span class="mute">seq=${f.seq}</span>
+        ${f.ctx_ver ? `<span class="mute">v${f.ctx_ver}</span>` : ''}
+        <span><strong>${f.wire_size} B</strong></span>
+        ${f.compressed ? '<span class="pill p-ML">INTENT 384B</span>' : ''}
+        ${f.retransmit ? '<span class="pill p-CONTROL">RETX</span>' : ''}
+        <span class="mute">${esc(f.label || '')}</span>
+      </div>
+      ${f.header_hex ? `<div class="hex-line">HDR(18B): ${esc(f.header_hex)} | HMAC(16B): ${esc(f.tag_hex.slice(0,23))}…</div>` : ''}
+    </div>`).join('') : '<div class="mute">No UDP frames transmitted yet.</div>';
+
+  // Server replica turns & logs
+  document.getElementById('replicaBadge').textContent =
+    `v${rep.version} (${rep.turn_count} turns${rep.pending_bases.length ? ', pending: ' + rep.pending_bases.join(',') : ''})`;
+  document.getElementById('replicaTurns').innerHTML = rep.turns.slice(-6).map((t, i) => `
+    <div class="log-item"><span><strong>#${rep.turn_count - Math.min(6, rep.turns.length) + i + 1}</strong> ${esc(t)}</span></div>`
+  ).join('');
+  document.getElementById('serverFeed').innerHTML = s.server_logs.length ? s.server_logs.slice(0, 12).map(l => `
+    <div class="log-item"><span>${esc(l.detail)}</span></div>`
+  ).join('') : '<div class="mute">Waiting for incoming frames on UDP server...</div>';
+
+  // Security stats & replay window
+  document.getElementById('secCounters').textContent =
+    `acc: ${s.security.accepted_frames} · hmac drop: ${s.security.dropped_hmac} · replay: ${s.security.dropped_replay} · old: ${s.security.dropped_too_old}`;
+  const streamId = document.getElementById('secStream')?.value || '9';
+  const win = s.security.streams[streamId];
+  renderReplayWindow(win);
+  const secLog = document.getElementById('secLog');
+  secLog.innerHTML = s.security_events.length ? s.security_events.map(ev => `
+    <div class="log-item">
+      <div class="log-top">
+        <span class="pill ${ev.accepted ? 'p-DELTA' : 'p-CONTROL'}">${ev.accepted ? 'ACCEPTED' : 'DROPPED'}</span>
+        <span>${esc(ev.action)}</span>
+        <span class="mute">verdict=${esc(ev.verdict)}</span>
+        <span>${ev.wire_size} B</span>
+      </div>
+      ${ev.header ? `<div class="hex-line">seq=${ev.header.seq} class=${ev.header.class} b0=0x${ev.header.b0_hex} tag=${esc(ev.header.tag_hex.slice(0,23))}…</div>` : ''}
+    </div>`).join('') : '<div class="mute">No security events yet.</div>';
+}
+
+function renderReplayWindow(win){
+  const info = document.getElementById('winInfo');
+  const grid = document.getElementById('replayBitmap');
+  if(!win || win.highest === null){
+    info.textContent = 'Window empty — send a valid frame on this stream to initialize the 64-slot bitmap.';
+    grid.innerHTML = '';
+    return;
+  }
+  info.textContent = `highest seq = ${win.highest} · window [${win.window_min}..${win.highest}] · bitmap = ${win.bitmap_hex} · rejected replays=${win.rejected_replays}, too_old=${win.rejected_too_old}`;
+  const slots = win.slots.slice(-32);
+  grid.innerHTML = slots.map(sl => `
+    <div class="slot ${sl.seen ? 'seen' : ''} ${sl.seq === win.highest ? 'head' : ''}" title="seq ${sl.seq}: ${sl.seen ? 'seen' : 'unseen'}">
+      ${sl.seq}
+    </div>`).join('');
+}
+
+async function setProfile(p){ renderState(await api('/api/config', {profile:p})); }
+async function setAblation(a){ renderState(await api('/api/config', {ablation:a})); }
+async function setTheta(t){ renderState(await api('/api/config', {theta:Number(t)})); }
+async function resetSession(){
+  document.getElementById('chatBox').dataset.len = '0';
+  document.getElementById('compBody').innerHTML = '<tr><td colspan="6" class="mute">Session reset. Run a step to measure live UDP vs TCP.</td></tr>';
+  renderState(await api('/api/reset', {}));
+}
+
+async function runStep(userText, tool, args, inferS, bulkBytes){
+  if(BUSY) return;
+  BUSY = true;
+  try{
+    const res = await api('/api/agent/step', {
+      user_text: userText, tool, args, infer_s: inferS, bulk_bytes: bulkBytes
+    });
+    renderState(res.state);
+  } finally { BUSY = false; }
+}
+
+async function sendLongEdit(){
+  if(!STATE) return;
+  const res = await api('/api/context/edit', {text: STATE.sample_long_preference});
+  renderState(res.state);
+}
+
+async function sendCustomEdit(){
+  const inp = document.getElementById('customEditInput');
+  const txt = inp.value.trim();
+  if(!txt) return;
+  inp.value = '';
+  const res = await api('/api/context/edit', {text: txt});
+  renderState(res.state);
+}
+
+async function injectBulk(){
+  const res = await api('/api/network/bulk', {bytes: 24576});
+  renderState(res.state);
+}
+
+async function triggerOutage(){
+  const res = await api('/api/network/outage', {duration_s: 3.0});
+  renderState(res.state);
+}
+
+async function triggerDeltaLoss(){
+  const res = await api('/api/network/drop_next_delta', {});
+  renderState(res.state);
+}
+
+async function fireSecurity(action){
+  const payload = document.getElementById('secPayload').value;
+  const cls = document.getElementById('secClass').value;
+  const stream_id = Number(document.getElementById('secStream').value || 9);
+  const res = await api('/api/security/attack', {action, payload, class: cls, stream_id});
+  const ev = res.event;
+  document.getElementById('secLastFrame').innerHTML = `
+    <div class="kpi-title">Last Frame Verdict: <span class="${ev.accepted ? 'ok' : 'bad'}">${ev.accepted ? 'ACCEPTED' : 'DROPPED'} (${esc(ev.verdict)})</span></div>
+    <div class="kpi-sub mono" style="margin-top:6px">
+      Wire size: <strong>${ev.wire_size} B</strong> (18 B hdr + ${ev.header.payload_len} B payload + 16 B tag)<br>
+      b0=0x${ev.header.b0_hex} · class=${ev.header.class} · op=${ev.header.op} · stream=${ev.header.stream_id} · seq=${ev.header.seq}<br>
+      HDR: ${esc(ev.header.header_hex)}<br>
+      TAG: ${esc(ev.header.tag_hex)}
+    </div>`;
+  renderState(res.state);
+}
+
+async function runBenchmark(){
+  const btn = document.getElementById('runBenchBtn');
+  btn.disabled = true;
+  btn.textContent = 'Running evaluation...';
+  try{
+    const steps = Number(document.getElementById('benchSteps').value);
+    const res = await api('/api/benchmark/run', {
+      profiles: ['good4g', 'degraded', 'celledge', 'outage'],
+      stacks: ['http11', 'grpc', 'A0', 'A1', 'A2', 'A3'],
+      steps,
+      theta: STATE ? STATE.theta : 0.35
+    });
+    BENCH_ROWS = res.rows;
+    document.getElementById('dlBenchBtn').disabled = false;
+    renderBenchmarks(res.rows);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Run Real Evaluation';
+  }
+}
+
+function renderBenchmarks(rows){
+  const colors = {
+    http11:'var(--coral)', grpc:'var(--slate)', A0:'var(--violet)',
+    A1:'var(--amber)', A2:'var(--teal)', A3:'#2EE59D'
+  };
+  const degraded = rows.filter(r => r.profile === 'degraded');
+  const celledge = rows.filter(r => r.profile === 'celledge');
+
+  function makeBarCard(title, list, field, unit){
+    const maxV = Math.max(...list.map(x => x[field]), 1);
+    return `<div class="kpi">
+      <div class="kpi-title">${esc(title)}</div>
+      <div class="bchart">${list.map(r => `
+        <div class="brow">
+          <span>${esc(r.stack)}</span>
+          <div class="bbar-bg"><div class="bbar-fg" style="width:${Math.max(4, Math.round(r[field]/maxV*100))}%;background:${colors[r.stack] || 'var(--teal)'}"></div></div>
+          <span style="text-align:right">${r[field].toLocaleString()} ${unit}</span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('benchCharts').innerHTML =
+    makeBarCard('Degraded (2 Mbps, 150 ms) · p99 Step Time', degraded, 'p99_ms', 'ms') +
+    makeBarCard('Cell Edge (0.5 Mbps, 300 ms) · p99 Step Time', celledge, 'p99_ms', 'ms') +
+    makeBarCard('Degraded · Bytes per Agent Step', degraded, 'bytes_per_task', 'B') +
+    makeBarCard('Outage Profile · Recovery Step Time', rows.filter(r => r.profile === 'outage'), 'outage_recovery_ms', 'ms');
+
+  document.getElementById('benchBody').innerHTML = rows.map(r => `
+    <tr>
+      <td class="mono">${esc(r.profile)}</td>
+      <td class="mono"><strong>${esc(r.stack)}</strong></td>
+      <td class="mono">${r.p50_ms}</td>
+      <td class="mono ${r.stack === 'A3' ? 'ok' : (r.stack === 'http11' ? 'bad' : '')}">${r.p99_ms}</td>
+      <td class="mono ${r.stack === 'A3' || r.stack === 'A2' ? 'ok' : ''}">${Math.round(r.bytes_per_task).toLocaleString()}</td>
+      <td class="mono">${r.outage_recovery_ms > 0 ? r.outage_recovery_ms : '-'}</td>
+      <td class="mono">${r.stack === 'A1' || r.stack === 'A3' ? Math.round(r.predictor_recall*100) + '%' : '-'}</td>
+      <td class="mono">${r.stack === 'A1' || r.stack === 'A3' ? Math.round(r.bulk_paused_ratio*100) + '%' : '-'}</td>
+      <td class="mono">${r.retransmits}</td>
+    </tr>`).join('');
+}
+
+function downloadBenchmark(){
+  if(!BENCH_ROWS) return;
+  const blob = new Blob([JSON.stringify(BENCH_ROWS, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'antp-lite-benchmark-results.json';
+  a.click();
+}
+
+async function poll(){
+  try{
+    const s = await api('/api/state');
+    renderState(s);
+  } catch(e){}
+}
+
+poll();
+setInterval(poll, 1000);
+</script>
+</body>
+</html>
