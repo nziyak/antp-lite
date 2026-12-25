@@ -1,4 +1,4 @@
-"""ANTP-Lite versioned delta engine (Section V-C, Fig. 6).
+"""ANTP-Lite versioned delta engine.
 
 Maintains a versioned conversation context C^(v) at both client and server:
 - Operations: APPEND, REPLACE, DROP, INTENT, SNAPSHOT, BACKFILL

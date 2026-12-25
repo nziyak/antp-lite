@@ -1,4 +1,4 @@
-"""ANTP-Lite binary frame codec (Section VI-B, Tables VIII & IX).
+"""ANTP-Lite binary frame codec.
 
 Wire layout (big-endian):
   [ 1 B Ver/Class/Flags | 1 B Op | 2 B Stream ID | 4 B Seq |

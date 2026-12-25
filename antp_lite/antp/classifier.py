@@ -1,4 +1,4 @@
-"""ANTP-Lite application-layer traffic classifier (Section V-B, Table V).
+"""ANTP-Lite application-layer traffic classifier.
 
 Conservative rule-first mapping:
 - CONTROL (P0): tool_call, tool_result, cancel, ack, nack, resync, infer_start, infer_end

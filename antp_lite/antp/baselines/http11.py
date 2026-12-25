@@ -1,4 +1,4 @@
-"""HTTP/1.1 + JSON over TCP baseline (Section XI-A).
+"""HTTP/1.1 + JSON over TCP baseline.
 
 Runs a real asyncio TCP HTTP/1.1 server & client through the same EmulatedMobileLink:
 - Single ordered FIFO stream (TCP head-of-line blocking behind queued BULK & losses)

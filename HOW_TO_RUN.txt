@@ -17,7 +17,7 @@ CONTENTS OF THIS SUBMISSION
   - antp_lite/                   : Working Python 3 ANTP-Lite prototype, live
                                    interactive web demo app, CLI benchmark
                                    runner, and unit/integration test suite
-  - antp-lite-explainer.html     : Standalone browser explainer (Appendix A)
+  - antp-lite-explainer.html     : Standalone browser explainer
   - HOW_TO_RUN.txt               : This guide
 
 ================================================================================
@@ -50,7 +50,7 @@ What you can try in the live app:
     and ANTP-Lite ablations (A0–A3) across all four link profiles and export
     JSON results.
   - Tab 3 (Wire Frame & Security): Inspect real 18 B headers + 16 B HMAC-SHA256
-    tags (Table IX worked example pre-loaded) and launch live Priority Spoofing,
+    tags (worked example pre-loaded) and launch live Priority Spoofing,
     Payload Tampering, Forged Key, Replay, and Old Replay (>64) attacks against
     the server's SecurityGuard and 64-bit sliding replay window.
 
@@ -58,18 +58,18 @@ What you can try in the live app:
 2. RUN THE CLI BENCHMARK SUITE
 ================================================================================
     cd antp_lite
-    python3 benchmark.py
+    PYTHONHASHSEED=0 python3 benchmark.py
 
 Optional flags:
-    python3 benchmark.py --profiles good4g degraded celledge outage --steps 60 --out results.json
+    PYTHONHASHSEED=0 python3 benchmark.py --profiles good4g degraded celledge outage --steps 60 --out results.json
 
 ================================================================================
-3. RUN ALL UNIT & INTEGRATION TESTS (TABLE XVI)
+3. RUN ALL UNIT & INTEGRATION TESTS
 ================================================================================
     cd antp_lite
     python3 -m unittest discover -s tests -v
 
 ================================================================================
-4. OPEN THE STANDALONE PRESENTATION EXPLAINER (APPENDIX A)
+4. OPEN THE STANDALONE PRESENTATION EXPLAINER
 ================================================================================
 Double-click `antp-lite-explainer.html` to open it directly in any browser.

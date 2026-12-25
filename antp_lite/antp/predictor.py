@@ -1,11 +1,11 @@
-"""ANTP-Lite transport-layer ML burst predictor & degraded-mode controller (Section VI-E & VI-F).
+"""ANTP-Lite transport-layer ML burst predictor & degraded-mode controller.
 
-- Evaluates every 50 ms on link, agent-inference, and queue features (Table XI).
+- Evaluates every 50 ms on link, agent-inference, and queue features.
 - Uses `scikit-learn` HistGradientBoostingClassifier(max_iter=200, learning_rate=0.1,
   class_weight="balanced") when available, and automatically falls back to a built-in
   pure-Python Gradient-Boosted Decision Stump ensemble trained on the exact same
   synthetic traces so it works out-of-the-box with zero external dependencies.
-- Also implements the empirical counting baseline (`baseline_p`) from Section X-B.
+- Also implements the empirical counting baseline (`baseline_p`).
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ def _try_import_sklearn():
 
 
 def baseline_p(durations: Sequence[float], elapsed: float, H: float) -> float:
-    """Empirical hazard counting baseline from Section X-B.
+    """Empirical hazard counting baseline.
 
     Among recent inference durations that lasted > elapsed, returns the fraction
     that finished within the next H seconds.
@@ -41,7 +41,7 @@ def baseline_p(durations: Sequence[float], elapsed: float, H: float) -> float:
 
 
 def compute_horizon(b_low_bytes: float, rate_Bps: float, margin_s: float = 0.02) -> float:
-    """Prediction horizon H = lower-layer buffer drain time + safety margin (Section VI-E)."""
+    """Prediction horizon H = lower-layer buffer drain time + safety margin."""
     safe_rate = max(1000.0, rate_Bps)
     return max(0.02, (b_low_bytes / safe_rate) + margin_s)
 

@@ -1,4 +1,4 @@
-"""ANTP-Lite security primitives (Section VIII, Table XIII).
+"""ANTP-Lite security primitives.
 
 Provides:
 - Truncated HMAC-SHA256 frame authentication (via frame.unpack_frame)
@@ -152,7 +152,7 @@ class SecurityGuard:
         }
 
 
-# --- Attack crafting helpers (Table XIII) ---
+# --- Attack crafting helpers ---
 
 def attack_spoof_priority(datagram: bytes, target_class: TrafficClass = TrafficClass.CONTROL) -> bytes:
     """Flip the class bits in byte 0 without knowing the session key."""

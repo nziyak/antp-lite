@@ -1,9 +1,9 @@
-"""ANTP-Lite strict-priority scheduler & per-class loss recovery (Section VI-C & VI-D).
+"""ANTP-Lite strict-priority scheduler & per-class loss recovery.
 
 Maintains:
 - Three FIFO queues: QC (CONTROL, P0), QD (DELTA, P1), QB (BULK, P2)
-- BULK pause state machine: NORMAL -> PAUSED -> BURST -> NORMAL (Fig. 9)
-- Per-class reliability (Table X):
+- BULK pause state machine: NORMAL -> PAUSED -> BURST -> NORMAL
+- Per-class reliability:
   - CONTROL: ACK tracked, fast retransmit on NACK or short RTO at head of QC
   - DELTA:   ACK tracked, retransmit on NACK or RTO at head of QD
   - BULK:    best effort, no retransmission, blocked while PAUSED or BURST
@@ -76,7 +76,7 @@ class RTTEstimator:
 
     def rto(self, traffic_class: TrafficClass) -> float:
         if traffic_class == TrafficClass.CONTROL:
-            # Shorter RTO for urgent CONTROL frames (Section VI-D)
+            # Shorter RTO for urgent CONTROL frames
             return max(0.06, min(1.5, 1.35 * self.srtt_s + 2.0 * self.rttvar_s))
         return max(0.12, min(3.0, 2.0 * self.srtt_s + 4.0 * self.rttvar_s))
 
@@ -136,7 +136,7 @@ class PriorityScheduler:
         t = time.monotonic() if now is None else now
         self._accumulate_pause_time(t)
 
-        # False-alarm pause timeout (Fig. 9)
+        # False-alarm pause timeout
         if (
             self.state == SenderState.PAUSED
             and self.pause_started_at is not None

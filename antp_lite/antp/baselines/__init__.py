@@ -1,1 +1,1 @@
-"""Baseline stacks for comparison with ANTP-Lite (Section XI-A)."""
+"""Baseline stacks for comparison with ANTP-Lite."""

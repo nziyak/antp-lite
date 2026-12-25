@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ANTP-Lite CLI Benchmark Runner (Section X-E & XI).
+"""ANTP-Lite CLI Benchmark Runner.
 
 Evaluates HTTP/1.1, gRPC, and ANTP-Lite ablations (A0, A1, A2, A3) across the four
 mobile link profiles (Good 4G, Degraded, Cell Edge, 3s Outage) over disjoint seeds.

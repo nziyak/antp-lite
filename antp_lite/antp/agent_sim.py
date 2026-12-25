@@ -1,7 +1,7 @@
-"""Synthetic trace generator & discrete-time benchmark runner (Section X-C & XI).
+"""Synthetic trace generator & discrete-time benchmark runner.
 
 Generates repeatable synthetic AI agent traces using the exact log-normal inference
-model from Section X-C, and evaluates HTTP/1.1 + JSON vs ANTP-Lite ablations
+model, and evaluates HTTP/1.1 + JSON vs ANTP-Lite ablations
 (A0, A1, A2, A3) across Good 4G, Degraded, Cell Edge, and Outage profiles using
 the actual ANTP-Lite frame codec, delta engine, semantic compressor, scheduler,
 and ML burst predictor.
@@ -22,7 +22,7 @@ from .semantic import INTENT_WIRE_BYTES, SemanticCodec
 
 
 def make_trace(seed: int, steps: int = 60) -> List[dict]:
-    """Exact synthetic agent trace generator from Section X-C (pure-Python stdlib)."""
+    """Exact synthetic agent trace generator (pure-Python stdlib)."""
     rng = random.Random(seed)
     trace: List[dict] = []
     for _ in range(steps):
@@ -175,7 +175,7 @@ def evaluate_stack(
                     qb_bytes=int(bulk_backlog),
                     update_degraded=False,
                 )
-                # Fig. 9 state machine: once PAUSED, stay paused until burst or false-alarm timeout
+                # State machine: once PAUSED, stay paused until burst or false-alarm timeout
                 if dec.pause_bulk and not paused:
                     paused = True
                     pause_elapsed = 0.0
@@ -255,7 +255,7 @@ def evaluate_stack(
             c_losses = sum(1 for _ in range(c_frames) if rng.random() < profile.loss_rate)
             d_losses = sum(1 for _ in range(d_frames) if rng.random() < profile.loss_rate)
             retransmits += c_losses + d_losses
-            # Retransmission bytes count in bytes-per-task (Section XI-B)
+            # Retransmission bytes count in bytes-per-task
             step_bytes += c_losses * (c_bytes // max(1, c_frames)) + d_losses * (d_bytes // max(1, d_frames))
             loss_s = c_losses * max(0.06, 1.15 * rtt_s) + d_losses * max(0.10, 1.35 * rtt_s)
 

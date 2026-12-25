@@ -1,4 +1,4 @@
-"""Comprehensive unit & integration test suite covering Table XVI of the ANTP-Lite report.
+"""Comprehensive unit & integration test suite.
 
 Run with:
     python3 -m unittest discover -s tests -v
@@ -38,7 +38,7 @@ from antp.transport import ANTPClient, ANTPServer, UDPLinkProxy
 
 
 class TestFrameCodec(unittest.TestCase):
-    """Table XVI (frame.py) + Table IX worked example byte-level verification."""
+    """frame.py + worked example byte-level verification."""
 
     def test_table_ix_worked_example(self) -> None:
         payload = b'search_trains(from="Gebze",to="Ankara")'
@@ -57,7 +57,7 @@ class TestFrameCodec(unittest.TestCase):
         )
         # 18 B header + 39 B payload + 16 B tag = 73 bytes
         self.assertEqual(len(raw), 73)
-        # Verify exact header hex bytes from Table IX
+        # Verify exact header hex bytes from the worked example
         expected_hdr = bytes.fromhex("12 01 00 01 00 00 00 2A 00 00 00 00 00 0F 42 40 00 27")
         self.assertEqual(raw[:HEADER_SIZE], expected_hdr)
 
@@ -105,7 +105,7 @@ class TestFrameCodec(unittest.TestCase):
 
 
 class TestSecurityAndReplayWindow(unittest.TestCase):
-    """Table XVI (security.py) + Table XIII attacks."""
+    """security.py + attacks."""
 
     def test_replay_window_64_semantics(self) -> None:
         win = ReplayWindow(width=64)
@@ -187,7 +187,7 @@ class TestClassifier(unittest.TestCase):
 
 
 class TestDeltaEngine(unittest.TestCase):
-    """Table XVI (delta.py): in-order apply, gap buffering, RESYNC + SNAPSHOT healing."""
+    """delta.py: in-order apply, gap buffering, RESYNC + SNAPSHOT healing."""
 
     def test_in_order_and_dropped_delta_resync(self) -> None:
         client = ContextStore()
@@ -214,7 +214,7 @@ class TestDeltaEngine(unittest.TestCase):
 
 
 class TestSemanticCompressor(unittest.TestCase):
-    """Table XVI (semantic.py): 384-byte vectors + nearest-neighbor self-match + Table VII rule."""
+    """semantic.py: 384-byte vectors + nearest-neighbor self-match + compression rule."""
 
     def test_384_bytes_and_self_match(self) -> None:
         codec = SemanticCodec(use_pretrained=False)
@@ -246,7 +246,7 @@ class TestSemanticCompressor(unittest.TestCase):
 
 
 class TestScheduler(unittest.TestCase):
-    """Table XVI (scheduler.py): CONTROL always first; no BULK leaves while paused."""
+    """scheduler.py: CONTROL always first; no BULK leaves while paused."""
 
     def test_strict_priority_and_bulk_pause(self) -> None:
         sched = PriorityScheduler()
@@ -277,7 +277,7 @@ class TestScheduler(unittest.TestCase):
 
 
 class TestPredictor(unittest.TestCase):
-    """Table XVI (predictor.py): held-out evaluation >= counting baseline."""
+    """predictor.py: held-out evaluation >= counting baseline."""
 
     def test_predictor_matches_or_beats_baseline(self) -> None:
         pred = MLBurstPredictor(theta=0.35)
@@ -292,7 +292,7 @@ class TestPredictor(unittest.TestCase):
 
 
 class TestEndToEndAsyncioAndBaselines(unittest.IsolatedAsyncioTestCase):
-    """Table XVI (baselines/ + transport.py): real UDP ANTP-Lite and TCP HTTP/1.1 end-to-end."""
+    """baselines/ + transport.py: real UDP ANTP-Lite and TCP HTTP/1.1 end-to-end."""
 
     async def test_real_udp_antp_and_tcp_http11_complete_same_tool_call(self) -> None:
         link_antp = EmulatedMobileLink("good4g", seed=7)

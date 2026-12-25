@@ -20,7 +20,7 @@ Open **http://127.0.0.1:8765** in your browser.
 - Runs a **real localhost UDP ANTP-Lite client & server** alongside a **real TCP HTTP/1.1 + JSON baseline** through an emulated mobile link (Good 4G, Degraded, Cell Edge, 3s Outage).
 - **Tab 1 — Live Mobile AI Agent:** Walk through the Gebze → Ankara train-booking agent, inject 32 KB background BULK history, compress long context edits into fixed 418 B `INTENT` frames on degraded links, drop a `DELTA` to trigger `CONTROL RESYNC` + `SNAPSHOT`, or trigger a 3 s tunnel blackout.
 - **Tab 2 — Head-to-Head Benchmarks:** Run synthetic agent traces across `HTTP/1.1`, `gRPC`, and ANTP-Lite ablations `A0`–`A3` and compare p50/p99 step completion time, bytes per task, and outage recovery.
-- **Tab 3 — Wire Frame & Security Lab:** Craft real binary ANTP-Lite frames (including Table IX's `search_trains` worked example) and test live Priority Spoofing, Payload Tampering, Forged Key, Replay, and Old Replay (>64) attacks against the server's HMAC-SHA256 verifier and 64-wide sliding replay window.
+- **Tab 3 — Wire Frame & Security Lab:** Craft real binary ANTP-Lite frames (including the `search_trains` worked example) and test live Priority Spoofing, Payload Tampering, Forged Key, Replay, and Old Replay (>64) attacks against the server's HMAC-SHA256 verifier and 64-wide sliding replay window.
 
 ### 2. Run the CLI Benchmark Suite
 ```bash
@@ -31,20 +31,20 @@ Optional flags:
 python3 benchmark.py --profiles good4g degraded celledge outage --steps 60 --out results.json
 ```
 
-### 3. Run All Unit & Integration Tests (Table XVI)
+### 3. Run All Unit & Integration Tests
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
 ---
 
-## Project Structure (Matches Section X, Table XV of the Report)
+## Project Structure
 
 ```text
 antp_lite/
 ├── app.py                   # Live interactive web demo backed by real UDP/TCP sockets
 ├── benchmark.py             # CLI evaluation runner (HTTP/1.1, gRPC, ANTP-Lite A0–A3)
-├── netem.sh                 # Optional Linux tc netem script (Section IX)
+├── netem.sh                 # Optional Linux tc netem script
 ├── requirements.txt         # Optional ML dependencies (numpy, scikit-learn, sentence-transformers)
 ├── web/
 │   └── index.html           # Mobile AI Agent + Live Protocol Monitor + Benchmark + Security UI
@@ -62,5 +62,5 @@ antp_lite/
 │   └── baselines/
 │       └── http11.py        # Real asyncio HTTP/1.1 + JSON over TCP baseline
 └── tests/
-    └── test_antp_lite.py    # Unit & end-to-end integration tests covering all Table XVI cases
+    └── test_antp_lite.py    # Unit & end-to-end integration tests
 ```

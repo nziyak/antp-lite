@@ -217,7 +217,7 @@ th{font-family:var(--mono);font-size:11px;color:var(--faint);text-transform:uppe
 
         <div class="chat-box" id="chatBox"></div>
 
-        <div class="ctrl-label" style="margin-top:2px">Guided Walkthrough (Section IV-D · Real UDP vs HTTP/1.1)</div>
+        <div class="ctrl-label" style="margin-top:2px">Guided Walkthrough (Real UDP vs HTTP/1.1)</div>
         <div class="chip-row">
           <button class="chip" onclick="runStep('Search morning YHT trains from Gebze to Ankara', 'search_trains', {from:'Gebze',to:'Ankara'}, 0.35, 24576)">1. Search Trains (+24 KB BULK)</button>
           <button class="chip" onclick="sendLongEdit()">2. Long Edit (760 B → INTENT)</button>
@@ -312,7 +312,7 @@ th{font-family:var(--mono);font-size:11px;color:var(--faint);text-transform:uppe
   <section id="view-bench" class="view">
     <div class="card">
       <h3>
-        <span>Evaluation Matrix (Section XI · HTTP/1.1 &amp; gRPC vs ANTP-Lite A0–A3)</span>
+        <span>Evaluation Matrix (HTTP/1.1 &amp; gRPC vs ANTP-Lite A0–A3)</span>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <select id="benchSteps" style="width:auto">
             <option value="30">30 steps/seed (fast)</option>
@@ -346,9 +346,9 @@ th{font-family:var(--mono);font-size:11px;color:var(--faint);text-transform:uppe
   <section id="view-sec" class="view">
     <div class="grid2">
       <div class="card stack">
-        <h3><span>Live Frame Builder &amp; Attack Injector (Section VIII, Table XIII)</span></h3>
+        <h3><span>Live Frame Builder &amp; Attack Injector</span></h3>
         <div>
-          <div class="ctrl-label" style="margin-bottom:4px">Payload (Table IX worked example pre-loaded)</div>
+          <div class="ctrl-label" style="margin-bottom:4px">Payload (worked example pre-loaded)</div>
           <input type="text" id="secPayload" value='search_trains(from="Gebze",to="Ankara")'>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">

@@ -1,0 +1,502 @@
+% !TeX program = xelatex
+\documentclass[journal]{IEEEtran}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono8-regular.otf}
+\usepackage{graphicx,booktabs,tabularx,array,cite,listings,url}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{Y}{>{\raggedleft\arraybackslash}X}
+\lstset{basicstyle=\ttfamily\fontsize{7}{8.4}\selectfont,columns=fixed,basewidth=0.515em,keepspaces=true,showstringspaces=false,upquote=true,breaklines=true,breakindent=2em,aboveskip=4pt,belowskip=8pt}
+\begin{document}
+\title{ANTP-Lite: Predictive Meaning-Aware Transport and Semantic Delta Sync for AI Agent Traffic}
+\author{Edip~Zahit~Güney~(220104004042)~and~Nuri~Ziya~Kırtepe~(210104004027)%
+\thanks{CSE 476/575 Term Project Report, Fall 2026. Instructor: Prof. Dr. Hasari Çelebi.}%
+\thanks{The authors are with Gebze Technical University.}}
+\markboth{CSE 476/575 Term Project Report, Fall 2026}{Güney and Kırtepe: ANTP-Lite}
+\maketitle
+\begin{abstract}
+The Internet was designed for people who watch videos, load pages and download files. AI agents use the network in a different way. They stay silent while the language model is thinking, then send a few small and fast messages, and they also send the same long conversation again and again. In this project we designed and wrote ANTP-Lite, a small protocol that travels over UDP for this kind of traffic. It separates messages into three classes, sends only the changes in the conversation, tries to guess when the next urgent burst will come, and signs every packet. We wrote a prototype in Python and compared the design with HTTP and gRPC in a simulation of mobile links. On a weak link the 99th percentile step time dropped from about 1630 ms with HTTP/1.1 to about 281 ms with our design. These numbers come from a simulation and not from a real mobile network.
+\end{abstract}
+
+\section{Introduction}
+
+The assignment asks us to redesign Internet layers for AI agents. We chose the application layer and the transport layer. The application layer knows what a message is for, and the transport layer decides when it is sent and what happens if it is lost. We did not change the underlying layers which are network, data link and physical layers. In our work they are represented by an emulated mobile link.
+
+An agent works like a loop. Most of the time a model think then calls one or more tools then waits for the results and adds them to the conversation and thinks and loops again. This loop creates three types of traffic as we have classified . Tool calls and results are small, but the agent has to wait for them. Changes in the conversation are also small, and they must arrive in the right order. Old history and files are large, but nobody is waiting for them.
+
+HTTP and gRPC does not see this difference. Both run over TCP, which delivers all bytes in one order. If a part of an old log file is lost, the tool call behind it has to wait too. Many agent programs also send the whole conversation with every request. This is fine overall on a good link, but on a weak link it costs a lot of time.
+
+Slow steps matter more than they look. If only one step in 100 is slow, a task with 20 steps still has about an 18 percent chance of meeting at least one slow step. With 50 steps the chance is about 40 percent. For this reason we look at the slowest steps in our results and not only at the typical ones.
+
+Our goal were to shorten the time an agent waits for the network, to send fewer bytes for each step, and to recover quickly when the link is lost for a few seconds. We also did not want an attacker to be able to mark a packet as urgent.
+
+\section{System Overview}
+
+Fig.~1 shows the main parts. The agent gives its messages to the classifier, which chooses a class for each one. The delta engine turns conversation changes into small updates. The scheduler decides which packet leaves first and adds the signature. The predictor watches the agent and the link, and tells the scheduler when to stop sending background data. The server checks each packet, updates its copy of the conversation and runs the tool. Results come back in the same packet format.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig1.png}
+\caption{Main parts of ANTP-Lite}
+\label{fig:1}
+\end{figure*}
+
+As an example, think of an agent that books a train ticket from Gebze to Ankara. When the model finishes thinking, it calls a tool to search for trains. This call is urgent, so it goes in front of any log data that is waiting. The server runs the search and sends the result back. If the user then writes a new prompt, such as a window seat, only this new sentence is sent and not the whole conversation.
+
+\section{Application Layer}
+
+\subsection{Traffic Classes}
+
+The agent already knows what kind of message it is sending, so the classifier is only a table of rules. We use three classes, shown in Table~I. If the classifier sees a message type it does not know, it puts it in CONTROL. We preferred this because delaying an urgent message is worse than sending a background message too early.
+
+\begin{table}[!t]
+\caption{Traffic classes}
+\label{tab:1}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{lXlX}
+\toprule
+Class & Messages & Priority & If a packet is lost \\
+\midrule
+CONTROL & Tool calls, tool results, cancel, ACK & First & Sent again quickly \\
+DELTA & Changes in the conversation & Second & Sent again, order is checked \\
+BULK & History, logs, files & Last & Not sent again \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Sending Only the Changes}
+
+Both sides keep a copy of the conversation and a version number. When something changes, the client sends the change together with the version it is based on. The change can add a turn, replace some turns or delete some turns.
+
+The server compares the base version with its own version. If they are equal, it applies the change. If the change is older, it is a duplicate and is ignored. If it is newer, something in between is missing, so the server keeps it and waits for a short time. If the missing part still does not come, the server asks for a full copy with a RESYNC message. This message is CONTROL, so background data cannot delay it.
+
+A simple calculation shows why this helps. If the conversation starts at 4 KB and grows by 1.5 KB in each step, sending all of it every time costs 107.5 KB after 10 steps. Sending only the changes costs 17.5 KB. Table~II shows the same example step by step.
+
+\begin{table}[!t]
+\caption{Bytes sent in the example conversation}
+\label{tab:2}
+\centering
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+Step & Whole conversation & Only the change \\
+\midrule
+1 & 4.0 KB & 4.0 KB \\
+2 & 5.5 KB & 1.5 KB \\
+5 & 10.0 KB & 1.5 KB \\
+10 & 17.5 KB & 1.5 KB \\
+\midrule
+Total of 10 steps & 107.5 KB & 17.5 KB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Compressing Long Changes}
+
+On a weak link even one change can be too long. In this case we send a vector of 384 numbers that represents the text, using one byte for each number. With the header and the signature the packet is always 418 bytes. The server compares this vector with the pieces of text it already has and picks the closest one. The full text is sent later as BULK, when the link is free, and replaces the guess.
+
+We only do this when the link is weak and the text is longer than 384 bytes, because a shorter text is already smaller than the vector. We never do it for tool calls, since a date or a price must be exact.
+
+We first planned to use a MiniLM sentence model for the vectors. The tests in this report use a simpler method that we wrote ourselves, which hashes words and letter groups into 384 numbers. It needs no extra library, but it mostly matches similar words and does not really understand meaning like a language model. The packet size is the same in both cases.
+
+\section{Transport Layer}
+
+\subsection{Why UDP}
+
+With TCP we cannot choose which data is sent again or which data can be skipped. QUIC \cite{quic} solves a part of this problem because it has separate streams, but the scheduling is hidden inside the library. UDP gave us full control, and it was easier to understand and test for a course project.
+
+\subsection{Packet Format}
+
+Each UDP packet carries one frame. A frame has an 18 byte header, up to 1200 bytes of data and a 16 byte signature, so the extra cost is 34 bytes. We chose 1200 bytes because packets of this size normally pass through the network without being split. QUIC is also designed around this size \cite{quic}. Table~III shows the fields.
+
+\begin{table}[!t]
+\caption{Frame fields}
+\label{tab:3}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{2.1cm}l>{\raggedright\arraybackslash}X}
+\toprule
+Field & Size & Purpose \\
+\midrule
+Version, class, flags & 1 byte & Protocol version, traffic class, ACK and compression flags \\
+Operation & 1 byte & DATA, ACK, NACK, RESYNC, SNAPSHOT or INTENT \\
+Stream ID & 2 bytes & The agent task \\
+Sequence number & 4 bytes & Finding lost and repeated packets \\
+Context version & 4 bytes & Version of the conversation after the change \\
+Timestamp & 4 bytes & Measuring the round trip time \\
+Length & 2 bytes & Size of the data \\
+Data & 0 to 1200 bytes & Tool call, change or background data \\
+Signature & 16 bytes & Checking that the packet is real \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+As an example, the call \texttt{search\_trains(\allowbreak from="Gebze",\allowbreak to="Ankara")} is 39 bytes long. With the header and the signature the frame is 73 bytes. If this is frame number 42 of task 1, the 18 header bytes are the following in hexadecimal:
+
+\begin{center}\footnotesize\ttfamily 12 01 00 01 00 00 00 2a \\ 00 00 00 00 00 0f 42 40 00 27\end{center}\noindent
+The first byte, 12, means version 1, class CONTROL and ACK requested. The last two bytes, 00 27, are the length, which is 39. One of our tests checks exactly this frame.
+
+\subsection{Scheduler and Lost Packets}
+
+The sender has one queue for each class. It always empties CONTROL first, then DELTA, and sends BULK only when the other two are empty. When a CONTROL or DELTA packet is lost, it goes back to the front of its queue. The sender notices the loss from a NACK or from a timeout. The timeout is shorter for CONTROL. BULK packets are not sent again.
+
+Priority is not enough by itself. Once a packet enters the buffer of the modem, we cannot take it back or move another packet in front of it. If 32 KB of background data is already waiting in this buffer on a 2 Mbit/s link, a new tool call has to wait about 130 ms. This is why we also need to stop the background data (which sits on RAM) before the tool call appears.
+
+For BULK the sender is always in one of three states. In NORMAL, all queues are served in order of priority. In PAUSED, the predictor expects a burst and BULK has to wait. In BURST, urgent packets are being sent and BULK still waits. When all urgent packets are acknowledged, the sender goes back to NORMAL.
+
+\subsection{Predictor}
+
+Every 50 ms the predictor estimates the chance that a burst will start soon. If the chance is above a limit, BULK is paused. In our tests this limit was 0.35. If no burst comes, the pause ends after a timeout, so a wrong guess does not stop the background data forever.
+
+``Soon'' means the time needed to empty the modem buffer plus 20 ms. The inputs are the round trip time, loss rate, link speed, buffer level, queue sizes, how long the model has been thinking, and how long it was thinking in recent steps. The model is a group of small decision trees trained with gradient boosting. The code uses the sklearn library if it is installed. In our tests it was not installed, so the results come from the small version we wrote in plain Python.
+
+We trained the model on synthetic agent traces and tested it on other traces. We also compared it with a simple rule that only counts how many of the recent thinking periods ended around the same time.
+
+\section{Security}
+
+If anyone could mark a packet as CONTROL, the priority system would be useless. For this reason every frame has a signature made with HMAC SHA256 and a key that only the client and the server know. We keep the first 16 bytes of the result. If someone changes the class, the version or the data, the signature does not match anymore and the server drops the packet.
+
+An attacker could also record a real packet and send it again, for example to repeat a booking. To stop this, the server remembers which of the last 64 sequence numbers it has seen. It drops a number that it has already seen or that is too old. When we send a lost packet again, we give it a new sequence number, so it is not confused with an attack.
+
+Table~IV shows the attacks we tried in our tests. The server rejected all of them.
+
+\begin{table}[!t]
+\caption{Attacks and how they are stopped}
+\label{tab:4}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+Attack & What stops it \\
+\midrule
+Changing the class of a BULK packet to CONTROL & The signature does not match \\
+Changing the data in a packet & The signature does not match \\
+Making a packet without the right key & The signature does not match \\
+Sending a recorded packet again & The sequence number was already seen \\
+Sending a very old packet & The sequence number is outside the last 64 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We used a pre shared key and not digital signatures because both sides already know each other. HMAC is fast and our tag is 16 bytes, while a common digital signature is 64 bytes. This matters when the packet itself is only 73 bytes. The data is not encrypted in this version, so a real product would need encryption too.
+
+\section{Implementation}
+
+The prototype is written in Python with asyncio and runs without any extra package. The client and the server talk over real UDP sockets on the same computer. A small proxy between them adds delay, loss, a speed limit and a 32 KB buffer. We also wrote an HTTP/1.1 client and server for comparison, and a web page to show the system in class. Table~V lists the main files.
+
+\begin{table}[!t]
+\caption{Main files of the prototype}
+\label{tab:5}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X}
+\toprule
+File & What it does \\
+\midrule
+frame.py & Builds and reads the frames \\
+security.py & Checks the signature and repeated packets \\
+classifier.py & Chooses the traffic class \\
+delta.py & Conversation versions, changes and RESYNC \\
+semantic.py & Turns long text into a 384 byte vector \\
+scheduler.py & Three queues, pause, ACK, NACK and timeouts \\
+predictor.py & Guesses when the next burst starts \\
+link\_\allowbreak emulator.py, transport.py & Emulated link, UDP client and server \\
+agent\_\allowbreak sim.py, benchmark.py & Synthetic agents and the simulation \\
+baselines/http11.py & HTTP/1.1 version for comparison \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We wrote 12 automatic tests and all of them pass. They cover the frame format, the attacks in Section~V, a lost change followed by a RESYNC, the order of the queues, the size of the vector and the predictor. One test sends the same tool call over ANTP-Lite and over HTTP and checks that the results are the same.
+
+Edip Zahit Güney worked on the transport layer, which includes the frame format, the scheduler, the predictor and the link emulation. Nuri Ziya Kırtepe worked on the application layer, which includes the classifier, the delta engine, the compression and the server side, and also on the baselines. We did the security part and the evaluation together.
+
+\section{Evaluation}
+
+\subsection{A Quick Estimate}
+
+Firstly, before running anything we made a rough calculation. The time of a step is the waiting time in queues, also the time to put the bytes on the link, and also the travel time of the signal \cite{kurose}. We took a burst of 1 KB, a modem buffer of 32 KB and 24 KB of background data waiting at the sender. On a 2 Mbit/s link with a 150 ms round trip time, a single queue needs about 309 ms. With priority it is about 210 ms. If the predictor empties the buffer in time, it is about 79 ms.
+
+\subsection{Simulation Setup}
+
+We used the four link profiles in Table~VI. We chose the values ourselves to cover good and bad mobile environments. They are not measured from a real system. They are our choice.
+
+\begin{table}[!t]
+\caption{Link profiles}
+\label{tab:6}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{llXl}
+\toprule
+Profile & Round trip time & Loss & Speed \\
+\midrule
+Good 4G & 40 ms & 0.1 \% & 20 Mbit/s \\
+Degraded & 150 ms & 2 \% & 2 Mbit/s \\
+Cell edge & 300 ms & 5 \% & 0.5 Mbit/s \\
+Outage & 150 ms & No link for 3 s, then 2 \% & 2 Mbit/s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We created the agent steps randomly with the ranges in Table~VII. The same seed always gives the same agent, so all versions are tested with the same work actually.
+
+\begin{table}[!t]
+\caption{How the synthetic agent steps are created}
+\label{tab:7}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}p{2.4cm}X}
+\toprule
+Part of a step & Value \\
+\midrule
+Thinking time & Usually around 1 s, in 30 percent of the steps around 4 s \\
+Tool calls & 1 to 3 calls, 100 to 500 bytes each \\
+Change in the conversation & 500 to 3000 bytes \\
+Background data & 12 to 32 KB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The results you see below come from benchmark.py. So this script does not send real packets. It calculates the time of each step from the queue size, the link speed also the delay and random losses. gRPC exists only in this simulation, we did not write a real gRPC version. Each result is the median of 5 random seeds, and each seed has 60 agent steps. We compared these versions:
+
+\begin{itemize}
+\item HTTP/1.1 and gRPC, which sends the whole conversation in every step
+\item A0, which has only the priority queues
+\item A1, which is A0 with the predictor.
+\item A2, which is A0 with the delta engine and compression.
+\item A3, which has everything
+\end{itemize}
+
+\subsection{Results}
+
+Table~VIII gives the results for Good 4G, Degraded and Cell edge. p50 is the time of a typical step, half of the steps are faster than this. p99 shows the bad cases, only 1 step out of 100 takes longer than this.
+
+\begin{table}[!t]
+\caption{Simulation results}
+\label{tab:8}
+\centering
+\footnotesize
+\begin{tabular}{llrrr}
+\toprule
+Profile & Version & p50 (ms) & p99 (ms) & Bytes per step \\
+\midrule
+Good 4G & HTTP/1.1 & 59.7 & 249.9 & 59262 \\
+Good 4G & gRPC & 53.2 & 220.3 & 50005 \\
+Good 4G & A0 & 53.0 & 167.5 & 60406 \\
+Good 4G & A1 & 57.3 & 161.5 & 60426 \\
+Good 4G & A2 & 29.2 & 33.8 & 2545 \\
+Good 4G & A3 & 34.1 & 34.7 & 2545 \\
+\midrule
+Degraded & HTTP/1.1 & 761.9 & 1629.9 & 59262 \\
+Degraded & gRPC & 590.6 & 1392.9 & 50005 \\
+Degraded & A0 & 560.5 & 1263.6 & 61570 \\
+Degraded & A1 & 459.5 & 1243.4 & 61485 \\
+Degraded & A2 & 164.0 & 379.4 & 1120 \\
+Degraded & A3 & 79.9 & 281.1 & 1123 \\
+\midrule
+Cell edge & HTTP/1.1 & 3156.6 & 6384.9 & 59262 \\
+Cell edge & gRPC & 2523.4 & 4992.5 & 50005 \\
+Cell edge & A0 & 2310.2 & 4797.9 & 63461 \\
+Cell edge & A1 & 2007.3 & 4604.3 & 63133 \\
+Cell edge & A2 & 549.6 & 1109.8 & 1150 \\
+Cell edge & A3 & 170.5 & 668.3 & 1136 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tthe biggest improvement comes from not sending the whole conversation as the being sent data size is increasing that way. On the Degraded link, the p99 time falls from 1264 ms in A0 to 379 ms in A2. The full design, A3, reaches 281 ms, while HTTP/1.1 needs 1630 ms. At the cell edge the same comparison is 668 ms against 6385 ms.s
+
+Only priortiy (A0) helps less than we expected, because the whole conversation is still sent and it fills the link by itself. The predictor is useful on weak links but not on the strong connection and we will be talking about this. It lowers the median from 164 ms in A2 to 80 ms in A3 on the Degraded link, and from 550 ms to 171 ms at the cell edge.
+
+On Good 4G the predictor does not help actually. The median of A3 is 34 ms and A2 is 29 ms. The buffer gets empty in about 13 ms on this link, which is shorter than the time between the predictions. because there is 50 ms between two predictions, so the predictor is generally too late to predict and that does not help to adjust the link traffic before. Only 5 percent of the bursts found an almost empty buffer. The simulator also fills the buffer a bit more in the versions with the predictor, which explains a part of the difference
+
+ANTP-Lite sent about 1.1 KB per step on weak links, and HTTP/1.1 sent about 59 KB. The real difference is smaller than that, because we did not count the full text that is sent later as BULK.
+
+In the Outage profile we looked at the first step after the link comes back. Table~IX shows the time of this step.
+
+\begin{table}[!t]
+\caption{Time of the first step after the outage}
+\label{tab:9}
+\centering
+\footnotesize
+\begin{tabular}{lr}
+\toprule
+Version & Time (ms) \\
+\midrule
+HTTP/1.1 & 1327 \\
+gRPC & 1004 \\
+A0 & 612 \\
+A1 & 683 \\
+A2 & 359 \\
+A3 & 244 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The versions that send just the changes recovers faster, because less data goes through before the agent continues. A1 looks a little worse than A0 here. This is only one step in each run, so a single lost packet can change the result, and we do not think this difference is meaningful.
+
+\subsection{Predictor Quality}
+
+We also tested the predictor just with the states of flow it had not seen. It caught 87 percent of the moments just before a burst, and the simple counting rule caught 30 percent. But, only 13 percent of its warnings were correct, compared with 18 percent for the simple rule. The predictor gives many false alarms.
+
+On the Degraded link BULK was paused for 74 percent of the thinking time, and at the cell edge for 86 percent. Tool calls become faster, but history and logs arrive later
+
+\subsection{Changing the Limit of the Predictor}
+
+We ran A3 again with different limits to see how much the pause can be reduced. The results are in Table~X.
+
+\begin{table}[!t]
+\caption{Effect of the predictor limit on A3}
+\label{tab:10}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{lYYYYY}
+\toprule
+Limit & Degraded p50 (ms) & Degraded p99 (ms) & Degraded BULK paused & Cell edge p99 (ms) & Cell edge BULK paused \\
+\midrule
+0.2 & 79.5 & 280.8 & 97 \% & 577.3 & 100 \% \\
+0.35 & 79.9 & 281.1 & 74 \% & 668.3 & 86 \% \\
+0.5 & 80.3 & 295.5 & 65 \% & 803.3 & 72 \% \\
+0.65 & 122.6 & 333.4 & 35 \% & 904.5 & 60 \% \\
+0.8 & 210.6 & 411.9 & 0 \% & 1067.9 & 34 \% \\
+0.9 & 210.6 & 411.9 & 0 \% & 1101.6 & 0 \% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+With a low limit BULK is stopped almost always. This gives the best step times, but then the predictor is not really choosing anything. A limit of 0.5 looks like a better choice than 0.35 on the Degraded link. The p99 time is only about 14 ms higher and BULK is paused for 65 percent of the time and not 74 percent. At the cell edge the same change costs more, about 135 ms.
+
+When the limit is 0.8 or higher, the predictor almost never pauses on the Degraded link, and A3 becomes slower than A2. This is again related to how the simulator fills the buffer in the versions with the predictor. We kept 0.35 for the main results because our first aim was a short waiting time.
+
+\section{Limitations}
+
+The most important limitation is that Section~VII is based on a simulation. The delay after a loss and the recovery after an outage are simple formulas that we chose, both for TCP and for our protocol. A real TCP connection may do better than our formula so this check is needed actually. The agent traces are also synthetic, and the predictor was trained on traces from the same generator. Real agents may be harder to predict
+
+The prototype has some missing parts. A change or a full copy of the conversation must fit in one packet. A longer change is split into several packets, but the server cannot join them yet. In the simulation we assumed that this works. The predictor also reads the speed of the link from the emulator, while a real client would have to measure it.
+
+ANTP-Lite does not have congestion control, so it could be unfair to other applications on the same link. Some networks block UDP, and there the agent would have to go back to HTTP.
+
+\section{Conclusion}
+
+In this project we redesigned the application and transport layers for AI agents. The main idea is simple: the network should know which message the agent is waiting for. In our simulation, sending only the changes gave the biggest gain, and the predictor gave an extra gain on slow links. It did not help on a fast link, and it paused background data more than we wanted.
+
+The next steps would be to join long changes on the server, reduce the false alarms of the predictor, choose its limit according to the link, add encryption and test the protocol on a real mobile connection against real HTTP and gRPC servers.
+
+\appendix[Code]
+The full code is at \url{https://github.com/nziyak/antp-lite} and in the submitted folder. The commands below run the tests, the simulation and the demo page. Setting the hash seed to 0 gives the same numbers as Table~VIII.
+
+\begin{lstlisting}
+cd antp_lite
+python3 -m unittest discover -s tests -v
+PYTHONHASHSEED=0 python3 benchmark.py
+python3 app.py
+\end{lstlisting}
+
+The most important parts are given here in a shortened form.
+
+Building and checking a frame:
+
+\begin{lstlisting}
+HDR = struct.Struct("!BBHIIIH")   # 18 bytes
+
+def pack(cls, op, stream, seq, ver, ts, data, key, ack, comp):
+    b0 = (1 << 4) | (cls << 2) | (ack << 1) | comp
+    body = HDR.pack(b0, op, stream, seq, ver, ts, len(data)) + data
+    return body + hmac.new(key, body, hashlib.sha256).digest()[:16]
+
+def is_valid(packet, key):
+    body, tag = packet[:-16], packet[-16:]
+    good = hmac.new(key, body, hashlib.sha256).digest()[:16]
+    return hmac.compare_digest(good, tag)
+\end{lstlisting}
+
+Applying a change on the server:
+
+\begin{lstlisting}
+def on_delta(self, delta):
+    if delta.base_version == self.version:
+        self._apply(delta)
+        self.version = delta.new_version
+        self._flush_pending()
+        return "applied"
+    if delta.base_version < self.version:
+        return "duplicate"
+    self.pending[delta.base_version] = delta   # something is missing
+    return "buffered"
+\end{lstlisting}
+
+Choosing the next packet:
+
+\begin{lstlisting}
+def dequeue(self):
+    if self.queues[CONTROL]:
+        return self.queues[CONTROL].popleft()
+    if self.queues[DELTA]:
+        return self.queues[DELTA].popleft()
+    if self.queues[BULK] and not self.is_bulk_paused:
+        return self.queues[BULK].popleft()
+    return None
+\end{lstlisting}
+
+Deciding when to pause BULK:
+
+\begin{lstlisting}
+horizon = buffer_bytes / link_rate + 0.02
+probability = model.predict_proba_one(features)
+pause_bulk = probability > theta or burst_in_flight
+\end{lstlisting}
+
+Checking for repeated packets. The bitmap has one bit for each of the last 64 numbers:
+
+\begin{lstlisting}
+def check_and_update(self, seq):
+    if seq > self.highest:
+        shift = seq - self.highest
+        if shift >= 64:
+            self.bitmap = 1
+        else:
+            self.bitmap = ((self.bitmap << shift) | 1) & self._mask
+        self.highest = seq
+        return True
+    diff = self.highest - seq
+    if diff >= 64:
+        return False              # too old
+    if (self.bitmap >> diff) & 1:
+        return False              # already seen
+    self.bitmap |= 1 << diff
+    return True
+\end{lstlisting}
+
+Deciding if a change is sent as text or as a vector:
+
+\begin{lstlisting}
+def maybe_compress_delta(self, text, degraded_mode):
+    raw = text.encode("utf-8")
+    if not degraded_mode or len(raw) <= 384:
+        return raw                      # send the exact text
+    return self.encode_intent(text)     # always 384 bytes
+\end{lstlisting}
+
+The step time in the simulation. The first part is for HTTP/1.1 and the second part is for ANTP-Lite. The extra time after an outage is left out here:
+
+\begin{lstlisting}
+# HTTP/1.1: waits for the background data and the modem buffer
+queue_wait = (bulk_backlog + modem_buf) / rate
+loss = loss_events * max(0.18, 1.8 * rtt)
+step_time = queue_wait + request_bytes / rate + rtt / 2 + loss
+
+# ANTP-Lite: waits only for the modem buffer
+queue_wait = modem_buf / rate
+loss = (control_losses * max(0.06, 1.15 * rtt)
+        + delta_losses * max(0.10, 1.35 * rtt))
+step_time = queue_wait + step_bytes / rate + rtt / 2 + loss
+\end{lstlisting}
+
+\begin{thebibliography}{1}
+\bibitem{kurose}
+J.~F. Kurose and K.~W. Ross, \emph{Computer Networking: A Top Down Approach}, 8th~ed. Pearson, 2021.
+\bibitem{quic}
+J.~Iyengar and M.~Thomson, \emph{QUIC: A UDP Based Multiplexed and Secure Transport}, RFC 9000, IETF, 2021.
+\end{thebibliography}
+\end{document}

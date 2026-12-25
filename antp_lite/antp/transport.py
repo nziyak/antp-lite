@@ -1,4 +1,4 @@
-"""Real asyncio UDP transport endpoints for ANTP-Lite client and server (Section X).
+"""Real asyncio UDP transport endpoints for ANTP-Lite client and server.
 
 Both endpoints open real localhost UDP sockets (127.0.0.1) and exchange packed binary
 ANTP-Lite frames (18 B header + payload + 16 B HMAC-SHA256 tag) routed through a UDP
@@ -45,7 +45,7 @@ DEFAULT_SHARED_MEMORY = [
 
 
 def execute_agent_tool(tool_name: str, args: Dict[str, Any]) -> Dict[str, Any]:
-    """Deterministic tool executor representing the agent server (Section IV-D walkthrough)."""
+    """Deterministic tool executor representing the agent server."""
     name = tool_name.strip().lower()
     if name == "search_trains":
         origin = args.get("from", "Gebze")
@@ -479,7 +479,7 @@ ABLATIONS: Dict[str, StackConfig] = {
 
 
 class ANTPClient:
-    """Real asyncio UDP ANTP-Lite client implementing the full client stack (Fig. 3)."""
+    """Real asyncio UDP ANTP-Lite client implementing the full client stack."""
 
     def __init__(
         self,
@@ -557,7 +557,7 @@ class ANTPClient:
         return dur
 
     async def _predictor_loop(self) -> None:
-        """Runs every 50 ms (Section VI-E)."""
+        """Runs every 50 ms."""
         try:
             while True:
                 await asyncio.sleep(0.05)
@@ -805,7 +805,7 @@ class ANTPClient:
                     meta={"label": f"INTENT v{delta.base_version}->v{delta.new_version} (384 B)"},
                 )
             )
-            # Queue exact text as BULK backfill for when capacity allows (Section V-D)
+            # Queue exact text as BULK backfill for when capacity allows
             backfill = json.dumps(
                 {"op": "BACKFILL", "target_ver": delta.new_version, "text": text[:1050]},
                 separators=(",", ":"),

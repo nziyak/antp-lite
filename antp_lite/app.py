@@ -85,7 +85,7 @@ class LiveDemoSession:
         http_port = await self.http_server.start()
         self.http_client = HTTP11BaselineClient(server_port=http_port, link=self.http_link)
 
-        # Seed realistic initial conversation turns (matches Table VI ~4 KB starting context)
+        # Seed realistic initial conversation turns (~4 KB starting context)
         seed_turns = [
             "System: You are a mobile AI travel assistant booking high-speed trains (YHT) in Turkey.",
             "User: Help me plan a morning high-speed train trip from Gebze to Ankara tomorrow.",

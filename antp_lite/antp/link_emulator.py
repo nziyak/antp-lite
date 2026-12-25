@@ -1,4 +1,4 @@
-"""Software emulated mobile link (Section IX, Table XIV).
+"""Software emulated mobile link.
 
 Reproduces mobile link characteristics across all OSes without requiring root/tc netem:
 - Good 4G:   RTT 40 ms,  loss 0.1%, rate 20 Mbit/s, 32 KB modem FIFO buffer

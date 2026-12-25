@@ -1,4 +1,4 @@
-"""ANTP-Lite semantic compressor & server-side decoder (Section V-D & V-E).
+"""ANTP-Lite semantic compressor & server-side decoder.
 
 - Encodes context deltas into a fixed 384-byte int8 intent vector on degraded links
   whenever len(text_bytes) > 384 (never used on CONTROL frames).
@@ -158,7 +158,7 @@ class SemanticCodec:
         return n_bytes + frames * OVERHEAD_BYTES
 
     def maybe_compress_delta(self, text: str, degraded_mode: bool) -> CompressionDecision:
-        """Apply Section V-D rule: compress DELTA only on degraded link & len > 384 B."""
+        """Apply rule: compress DELTA only on degraded link & len > 384 B."""
         raw = text.encode("utf-8")
         raw_len = len(raw)
         raw_wire = self.wire_bytes_for_text(raw_len)

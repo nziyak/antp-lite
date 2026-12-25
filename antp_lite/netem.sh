@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Optional Linux tc netem script matching Section IX / Table XIV of the ANTP-Lite report.
+# Optional Linux tc netem script.
 # Usage: sudo ./netem.sh [good4g|degraded|celledge|outage|clear] [interface]
 set -euo pipefail
 

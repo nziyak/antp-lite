@@ -12,10 +12,10 @@ Term project repository for **CSE 476/575 (AI for Mobile Communications Networks
 
 | Path | Description |
 | :--- | :--- |
-| `antp_lite/` | Full Python `asyncio` UDP ANTP-Lite prototype (all modules from Section X / Table XV), HTTP/1.1 TCP baseline, live interactive web demo app, CLI benchmark suite, and Table XVI unit/integration tests |
-| `mobile_netw (2).pdf` | Term project final report |
+| `antp_lite/` | Full Python `asyncio` UDP ANTP-Lite prototype, HTTP/1.1 TCP baseline, live interactive web demo app, CLI benchmark suite, and unit/integration tests |
+| `report_ieee/ANTP-Lite_Report_IEEE.pdf` | Term project final report |
 | `ANTP-Lite Predictive Meaning-Aware Transport for AI Agents.pptx.pdf` | Project presentation slides (20 slides) |
-| `antp-lite-explainer(1).html` | Standalone interactive browser explainer (Appendix A) |
+| `antp-lite-explainer(1).html` | Standalone interactive browser explainer |
 | `CSE 476 575 F26 Term project guidelines.pdf` | Course term project guidelines |
 | `HOW_TO_RUN.txt` | Concise quick-start instructions for grading & reproduction |
 
@@ -33,7 +33,7 @@ python3 app.py
 # 2. Run the CLI evaluation benchmark (HTTP/1.1, gRPC, ANTP-Lite A0–A3)
 python3 benchmark.py
 
-# 3. Run all unit & integration tests (Table XVI)
+# 3. Run all unit & integration tests
 python3 -m unittest discover -s tests -v
 ```
 
